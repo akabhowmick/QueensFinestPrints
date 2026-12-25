@@ -25,7 +25,7 @@ This is an e-commerce website specializing in 3D custom designs, with a focus on
 Copy `.env.example` to `.env` and fill in:
 
 - `VITE_PAYPAL_CLIENT_ID` — PayPal REST app client ID (sandbox or live). The client ID is public by design, but keeping it in an env var lets sandbox and production deploys differ without touching source.
-- `VITE_FORMSUBMIT_ID` — the random-string alias FormSubmit emails you after you activate `formsubmit.co/<your-email>` once. Using the alias (instead of the plain email) keeps the address from being scraped out of the deployed bundle.
+- `VITE_FORMSUBMIT_ID` — the random-string alias FormSubmit emails you after you activate `formsubmit.co/<your-email>` once. Using the alias (instead of the plain email) keeps the address from being scraped out of the deployed bundle. Optional: when it is unset, the forms go straight to the shop's inbox address in `src/utils/ApiKeys.ts`.
 - `PAYPAL_CLIENT_ID` (Netlify Functions only) — PayPal REST app client ID, server-side only.
 - `PAYPAL_SECRET` (Netlify Functions only) — PayPal REST app secret. Must never be prefixed `VITE_` or referenced anywhere under `src/`.
 - `PAYPAL_ENV` (Netlify Functions only) — `sandbox` or `live`. Selects the PayPal API base URL.
@@ -49,3 +49,7 @@ This proxies the Vite dev server and serves the functions from `netlify/function
 ```bash
 npm run typecheck:functions
 ```
+
+## Tests
+
+`npm test` runs the pricing, payment-function and order-email tests against a fake PayPal, so it never charges anyone or sends email.

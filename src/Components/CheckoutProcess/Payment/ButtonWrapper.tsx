@@ -17,13 +17,11 @@ const ButtonWrapper = ({
   cartItems,
   currency,
   showSpinner,
-  setPaymentSuccess,
   onCaptureSuccess,
 }: {
   cartItems: Product[];
   currency: string;
   showSpinner: boolean;
-  setPaymentSuccess: (value: boolean) => void;
   onCaptureSuccess: (summary: CaptureSummary) => void;
 }) => {
   const [{ options, isPending }, dispatch] = usePayPalScriptReducer();
@@ -76,7 +74,7 @@ const ButtonWrapper = ({
           const data = (await response.json()) as { orderId: string };
           return data.orderId;
         }}
-        onApprove={async (data) => {
+        onApprove={async (data, actions) => {
           let response: Response;
           try {
             response = await fetch("/.netlify/functions/capture-paypal-order", {
@@ -91,6 +89,14 @@ const ButtonWrapper = ({
             return;
           }
 
+          if (response.status === 402) {
+            showPaymentError(
+              "PayPal declined this payment. Please choose another card or payment method."
+            );
+            // Reopens PayPal so the customer can pick a different method.
+            return actions.restart?.();
+          }
+
           if (!response.ok) {
             showPaymentError();
             return;
@@ -98,7 +104,6 @@ const ButtonWrapper = ({
 
           const summary = (await response.json()) as CaptureSummary;
           onCaptureSuccess(summary);
-          setPaymentSuccess(true);
         }}
         onCancel={() => {
           Swal.fire({

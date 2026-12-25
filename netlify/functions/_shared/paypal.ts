@@ -108,6 +108,7 @@ export interface PayPalOrder {
       value: string;
     };
     items?: PayPalOrderItem[];
+    payments?: { captures?: Array<{ id: string; status: string }> };
   }>;
 }
 

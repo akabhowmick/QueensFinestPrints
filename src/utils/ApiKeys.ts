@@ -2,12 +2,15 @@
 export const paypalClientId = import.meta.env.VITE_PAYPAL_CLIENT_ID;
 
 // Email form
-// FormSubmit alias id (obtained by activating https://formsubmit.co/<email> once and
-// swapping in the random-string alias it emails back) so the plain address never ships in the bundle.
-const formSubmitId = import.meta.env.VITE_FORMSUBMIT_ID;
+// VITE_FORMSUBMIT_ID is the random-string alias FormSubmit emails back after activation; setting
+// it keeps the plain address out of the bundle. Without it the forms go to the shop's inbox
+// directly: a missing setting must never silently drop an order.
+const SHOP_INBOX = "queensfinestprints@gmail.com";
+const formSubmitId = import.meta.env.VITE_FORMSUBMIT_ID || SHOP_INBOX;
 export const contactFormId = `https://formsubmit.co/${formSubmitId}`;
 export const imageUploadFormId = `https://formsubmit.co/${formSubmitId}`;
 export const orderReviewFormId = `https://formsubmit.co/${formSubmitId}`;
+export const orderEmailEndpoint = `https://formsubmit.co/ajax/${formSubmitId}`;
 
 // Website Links
 export const uploadImagePage = "https://www.queensfinestprints.com/upload-image";

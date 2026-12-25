@@ -1,27 +1,17 @@
-import { MouseEvent, useState } from "react";
 import { PayPalScriptProvider } from "@paypal/react-paypal-js";
 import ButtonWrapper from "./ButtonWrapper.js";
 import { useCartContext } from "../../../providers/CartProvider.js";
-import { Button } from "@mui/material";
 import { paypalClientId } from "../../../utils/ApiKeys.js";
 import "../Checkout/Checkout.css";
 import type { CaptureSummary } from "../../../../shared/pricing";
 
 export const Payment = ({
-  handleNext,
   onCaptureSuccess,
 }: {
-  handleNext: () => void;
   onCaptureSuccess: (summary: CaptureSummary) => void;
 }) => {
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
   const { cartItems, finalTotal } = useCartContext();
   const currency = "USD";
-
-  const handleNextClick = (e: MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    handleNext();
-  };
 
   return (
     <div>
@@ -41,22 +31,11 @@ export const Payment = ({
               cartItems={cartItems}
               currency={currency}
               showSpinner={true}
-              setPaymentSuccess={() => setPaymentSuccess(true)}
               onCaptureSuccess={onCaptureSuccess}
             />
           </PayPalScriptProvider>
         </div>
       </div>
-      <Button
-        fullWidth
-        type="submit"
-        variant="contained"
-        color="primary"
-        disabled={!paymentSuccess}
-        onClick={(e: MouseEvent<HTMLButtonElement>) => handleNextClick(e)}
-      >
-        Next
-      </Button>
     </div>
   );
 };

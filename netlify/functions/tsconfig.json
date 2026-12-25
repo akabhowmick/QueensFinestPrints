@@ -12,5 +12,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["**/*.ts", "../../shared/**/*.ts"]
+  "include": ["**/*.ts", "../../shared/**/*.ts", "../../tests/**/*.ts"]
 }
