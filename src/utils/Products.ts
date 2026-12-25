@@ -322,3 +322,23 @@ export const products: Product[] = [
   CLStadium,
   GCStadium,
 ];
+
+// TEMPORARY: a 1-cent item for testing a real payment. It's left out of
+// `products`, so shoppers never see it listed; only /products/99 opens it.
+// Remove after the test.
+const testProduct: Product = {
+  name: "Checkout Test - Do Not Buy",
+  price: basePriceFor("99"),
+  requiredCustomizations: commonCustomizations,
+  shortDetails: ["For testing the store's checkout. Nothing will be made or shipped."],
+  details: ["Please don't buy this item. It is only here to test payments."],
+  ...photosFrom("Sports/CardStand", ["cs1"]),
+  desc: "Checkout test",
+  quantity: 1,
+  id: 99,
+  type: "Card Stands",
+  learnMoreLink: "/products/99",
+};
+
+export const findProduct = (id: number): Product | undefined =>
+  [...products, testProduct].find((product) => product.id === id);

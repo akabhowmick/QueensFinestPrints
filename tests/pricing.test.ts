@@ -36,6 +36,15 @@ describe("calculateOrderTotal", () => {
     ).toThrow();
   });
 
+  it("charges 1 cent for the test item alone, but never waives shipping on real items", () => {
+    expect(calculateOrderTotal([{ id: "99", quantity: 1 }]).totalCents).toBe(1);
+    const mixed = calculateOrderTotal([
+      { id: "99", quantity: 1 },
+      { id: "5", quantity: 1 },
+    ]);
+    expect(mixed.shippingCents).toBe(500);
+  });
+
   it("rejects unknown products and oversized orders", () => {
     expect(() => calculateOrderTotal([{ id: "nope", quantity: 1 }])).toThrow();
     const lines = Array.from({ length: MAX_DISTINCT_ITEMS + 1 }, () => ({ id: "5", quantity: 1 }));
