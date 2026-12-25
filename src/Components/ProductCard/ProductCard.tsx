@@ -5,7 +5,6 @@ import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
 import { CropMarks } from "../CropMarks/CropMarks";
 import { formatPrice } from "../../utils/formatPrice";
-import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../../utils/salePrice";
 
 export const ProductCard = ({
   product,
@@ -54,11 +53,6 @@ export const ProductCard = ({
             {hasVariants && <span className="product-card__from">From </span>}
             {formatPrice(price)}
           </span>
-          <span className="price-was">
-            <span className="visually-hidden">Originally </span>
-            {formatPrice(price * ORIGINAL_PRICE_MULTIPLIER)}
-          </span>
-          <span className="tag-mark">{DISCOUNT_PERCENT}% off</span>
         </p>
       </div>
 

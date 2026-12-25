@@ -37,7 +37,7 @@ describe("order email", () => {
     const email = build();
     expect(email["Shipping-Address"]).toBe("1 Main St, Apt 2, Queens, NY 11101, United States");
     expect(email["PayPal-Order-ID"]).toBe("PAYPAL1");
-    expect(email["Total-Cost"]).toBe("$26.75");
+    expect(email["Total-Cost"]).toBe("$26.78");
     expect(email["Payment-Status"]).toBe("Paid");
     expect(email["Item-1"]).toContain("Quantity: 2");
     expect(email["Item-1"]).toContain("Color: Blue");

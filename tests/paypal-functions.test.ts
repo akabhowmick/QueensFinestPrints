@@ -86,8 +86,8 @@ beforeEach(() => {
   stored.clear();
   storage.broken = false;
   createReply = { status: 201, body: { id: "ORDER1" } };
-  lookups = [{ body: paypalOrder("15.88") }];
-  captureReply = { status: 201, body: paypalOrder("15.88", "COMPLETED", "COMPLETED") };
+  lookups = [{ body: paypalOrder("15.89") }];
+  captureReply = { status: 201, body: paypalOrder("15.89", "COMPLETED", "COMPLETED") };
 });
 
 describe("create-paypal-order", () => {
@@ -95,7 +95,7 @@ describe("create-paypal-order", () => {
     const response = await createOrder(post(checkout));
     expect(response.status).toBe(200);
     const sent = JSON.parse(requests[0].body);
-    expect(sent.purchase_units[0].amount.value).toBe("15.88");
+    expect(sent.purchase_units[0].amount.value).toBe("15.89");
     expect(sent.purchase_units[0].shipping.address).toEqual({
       address_line_1: "1 Main St",
       admin_area_2: "Queens",
@@ -141,7 +141,7 @@ describe("saved orders", () => {
       orderNumber: checkout.orderNumber,
       customer,
       customizations: [{ id: "5", customizations: line.customizations }],
-      totals: { totalCents: 1588 },
+      totals: { totalCents: 1589 },
     });
   });
 
@@ -179,7 +179,7 @@ describe("capture-paypal-order", () => {
   it("reports a completed payment", async () => {
     const response = await capture();
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ status: "COMPLETED", totalCents: 1588 });
+    expect(await response.json()).toMatchObject({ status: "COMPLETED", totalCents: 1589 });
   });
 
   it("refuses to capture when the amount doesn't match the catalog", async () => {
@@ -189,7 +189,7 @@ describe("capture-paypal-order", () => {
   });
 
   it.each(["DECLINED", "FAILED"])("doesn't treat a %s payment as paid", async (status) => {
-    captureReply = { status: 201, body: paypalOrder("15.88", "COMPLETED", status) };
+    captureReply = { status: 201, body: paypalOrder("15.89", "COMPLETED", status) };
     expect((await capture()).status).toBe(402);
   });
 
@@ -199,20 +199,20 @@ describe("capture-paypal-order", () => {
   });
 
   it.each(["PENDING", undefined])("reports capture status %s as pending", async (status) => {
-    captureReply = { status: 201, body: paypalOrder("15.88", "COMPLETED", status) };
+    captureReply = { status: 201, body: paypalOrder("15.89", "COMPLETED", status) };
     expect(await (await capture()).json()).toMatchObject({ status: "PENDING" });
   });
 
   it("doesn't capture an already completed order again", async () => {
-    lookups = [{ body: paypalOrder("15.88", "COMPLETED", "COMPLETED") }];
+    lookups = [{ body: paypalOrder("15.89", "COMPLETED", "COMPLETED") }];
     expect((await capture()).status).toBe(200);
     expect(captureCalls()).toBe(0);
   });
 
   it("looks up the real status when PayPal says it was already captured", async () => {
     lookups = [
-      { body: paypalOrder("15.88") },
-      { body: paypalOrder("15.88", "COMPLETED", "DECLINED") },
+      { body: paypalOrder("15.89") },
+      { body: paypalOrder("15.89", "COMPLETED", "DECLINED") },
     ];
     captureReply = { status: 422, body: { details: [{ issue: "ORDER_ALREADY_CAPTURED" }] } };
     expect((await capture()).status).toBe(402);

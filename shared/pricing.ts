@@ -57,7 +57,9 @@ export interface CaptureSummary extends OrderTotal {
 }
 
 const CURRENCY = "USD";
-const NY_SALES_TAX_RATE = 0.0875;
+// New York City sales tax, 8.875%. Kept as a whole number so half-cents round
+// up exactly instead of depending on floating point.
+const NYC_SALES_TAX_PER_100K = 8875;
 const FLAT_SHIPPING_CENTS = 500;
 
 // Per-item and per-order caps guard against absurd totals (e.g. an attacker
@@ -242,7 +244,7 @@ export function calculateOrderTotal(items: OrderItemInput[]): OrderTotal {
   });
 
   const subtotalCents = lineItems.reduce((sum, item) => sum + item.lineTotalCents, 0);
-  const taxCents = Math.round(subtotalCents * NY_SALES_TAX_RATE);
+  const taxCents = Math.round((subtotalCents * NYC_SALES_TAX_PER_100K) / 100_000);
   const shippingCents = lineItems.length > 0 ? FLAT_SHIPPING_CENTS : 0;
   const totalCents = subtotalCents + taxCents + shippingCents;
 
