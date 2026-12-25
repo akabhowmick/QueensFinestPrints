@@ -5,95 +5,61 @@ import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
-import { useCartContext } from "../../../providers/CartProvider";
+import { Link } from "react-router-dom";
 import { useUserContext } from "../../../providers/UserProvider";
-import { Product } from "../../../Types/interfaces";
 import { orderReviewFormId, uploadImagePage } from "../../../utils/ApiKeys";
-import { centsToDollarString, type CaptureSummary } from "../../../../shared/pricing";
+import { centsToDollarString } from "../../../../shared/pricing";
+import type { OrderEmailStatus, PaidOrder } from "../../../utils/orderEmail";
 
-export default function Review({ orderSummary }: { orderSummary: CaptureSummary | null }) {
-  const { cartItems, clearCart } = useCartContext();
+const EMAIL_MESSAGES: Record<OrderEmailStatus, string> = {
+  sending: "Sending your order to the shop…",
+  sent: "The shop has your order. Next, send us your images and personalizations.",
+  failed:
+    "Your payment went through, but we couldn't send your order details automatically. Please use the button below to send them.",
+};
+
+export default function Review({
+  paidOrder,
+  emailStatus,
+}: {
+  paidOrder: PaidOrder | null;
+  emailStatus: OrderEmailStatus;
+}) {
   const { user, order } = useUserContext();
+  if (!paidOrder) return null;
 
-  // The confirmation email and the totals shown here come from the capture
-  // function's authoritative response, never from cart state -- cartItems is
-  // only used below for cosmetic details (images, descriptions) that don't
-  // affect money.
-  const totalDisplay = orderSummary ? centsToDollarString(orderSummary.totalCents) : "0.00";
-  const lineItemFor = (skuId: string | undefined) =>
-    orderSummary?.items.find((line) => line.id === skuId);
-
-  const addresses = [
-    user?.addressLine1 || "",
-    user?.city || "",
-    user?.state || "",
-    user?.country || "",
-    user?.zipCode || "",
-  ];
-
-  const infoForSeller = [
-    { name: "_template_id", value: "table" },
-    { name: "_subject", value: `Order Summary for Queens Finest Prints Order N. - ${order}!` },
-    { name: "Email-Address", value: user?.email || "" },
-    { name: "Phone-Number", value: user?.phone || "" },
-    { name: "Order-Number", value: order },
-    { name: "Shipping-Address", value: addresses.join(", ") },
-    { name: "Total-Cost", value: "$" + totalDisplay },
-    { name: "_next", value: uploadImagePage },
-  ];
-
-  const FormSubmitIoInputs = infoForSeller.map(({ name, value }) => (
-    <input type="hidden" key={name} name={name} value={value} />
-  ));
-
-  const productToString = (product: Product) => {
-    let result = `Product Name: ${product.name}\n`;
-    result += `Quantity: ${product.quantity}\n`;
-    if (product.requiredCustomizations) {
-      result += "Required Customizations:\n";
-      product.requiredCustomizations.forEach((customization) => {
-        result += `${customization.name}: ${customization.value}\n`;
-      });
-    }
-    if (product.customerChoices) {
-      result += "Customer Choices:\n";
-      product.customerChoices.forEach((choice) => {
-        result += `${choice.name}: ${choice.value}\n`;
-      });
-    }
-    return result;
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    e.currentTarget.submit(); // Manually submits the form
-    clearCart(); // Clears cart only after form submission
-  };
+  // Every figure comes from the capture function's response. The cart items are
+  // only used for images and descriptions.
+  const { summary, items, emailFields } = paidOrder;
+  const address = [user.addressLine1, user.city, user.state, user.country, user.zipCode].join(", ");
 
   return (
     <React.Fragment>
       <Typography variant="h6" gutterBottom>
         Order summary
       </Typography>
+      {summary.status === "PENDING" && (
+        <Typography gutterBottom>
+          PayPal is still processing your payment. We'll start on your order once it clears, so
+          please don't pay again.
+        </Typography>
+      )}
       <List disablePadding>
-        {(cartItems || []).map((cartItem) => {
-          const lineItem = lineItemFor(cartItem.skuId);
-          const priceDisplay = lineItem
-            ? centsToDollarString(lineItem.unitPriceCents)
-            : cartItem.price.toFixed(2);
+        {summary.items.map((line) => {
+          const product = items.find((item) => item.skuId === line.id);
           return (
-            <ListItem key={cartItem.name} sx={{ py: 1, px: 0 }}>
+            <ListItem key={line.id} sx={{ py: 1, px: 0 }}>
               <img
-                src={cartItem.images?.[0] || ""}
-                alt={cartItem.name || "Product image"}
+                src={product?.images[0] ?? ""}
+                alt={line.name}
                 style={{
                   maxWidth: "60px",
                   margin: "0.5rem",
                   borderRadius: "10px",
                 }}
               />
-              <ListItemText primary={cartItem.name} secondary={cartItem.desc} />
-              <Typography variant="body2">${priceDisplay}</Typography>
+              <ListItemText primary={line.name} secondary={`Quantity: ${line.quantity}`} />
+              <Typography variant="body2">${centsToDollarString(line.lineTotalCents)}</Typography>
             </ListItem>
           );
         })}
@@ -101,7 +67,7 @@ export default function Review({ orderSummary }: { orderSummary: CaptureSummary 
         <ListItem sx={{ py: 1, px: 0 }}>
           <ListItemText primary="Total (including shipping and taxes)" />
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            ${totalDisplay}
+            ${centsToDollarString(summary.totalCents)}
           </Typography>
         </ListItem>
       </List>
@@ -111,8 +77,8 @@ export default function Review({ orderSummary }: { orderSummary: CaptureSummary 
           <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
             Shipping
           </Typography>
-          <Typography gutterBottom>{`${user?.firstName || ""} ${user?.lastName || ""}`}</Typography>
-          <Typography gutterBottom>{addresses.join(", ")}</Typography>
+          <Typography gutterBottom>{`${user.firstName} ${user.lastName}`}</Typography>
+          <Typography gutterBottom>{address}</Typography>
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography variant="h6" id="order-number">
@@ -125,24 +91,32 @@ export default function Review({ orderSummary }: { orderSummary: CaptureSummary 
         </Grid>
       </Grid>
 
-      <Grid size={12}>
-        <form action={orderReviewFormId} method="POST" onSubmit={handleSubmit}>
-          <input type="hidden" name="_cc" value={user?.email || ""} />
+      <Typography role="status" sx={{ my: 2 }}>
+        {EMAIL_MESSAGES[emailStatus]}
+      </Typography>
+      {emailStatus === "failed" ? (
+        <form action={orderReviewFormId} method="POST">
           <input type="text" name="_honey" style={{ display: "none" }} />
-          {FormSubmitIoInputs}
-          {(cartItems || []).map((product) => (
-            <input
-              key={product.id}
-              type="hidden"
-              name={`${product.name} - Order Specifics`}
-              value={productToString(product)}
-            />
+          <input type="hidden" name="_next" value={uploadImagePage} />
+          {emailFields.map(({ name, value }) => (
+            <input type="hidden" key={name} name={name} value={value} />
           ))}
           <Button fullWidth type="submit" variant="contained" color="primary">
-            <Typography>Upload Images and Personalizations!</Typography>
+            Send order details
           </Button>
         </form>
-      </Grid>
+      ) : (
+        <Button
+          fullWidth
+          variant="contained"
+          color="primary"
+          component={Link}
+          to="/upload-image"
+          disabled={emailStatus === "sending"}
+        >
+          Upload Images and Personalizations!
+        </Button>
+      )}
     </React.Fragment>
   );
 }

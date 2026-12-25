@@ -9,11 +9,10 @@ import { ImageCarousel } from "../../Components/ImageCarousels/ImageCarousel";
 import { CropMarks } from "../../Components/CropMarks/CropMarks";
 import { fullDetailedDetails } from "../../utils/HelpfulText";
 import { formatPrice } from "../../utils/formatPrice";
+import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../../utils/salePrice";
 import { dimensionsFor, fitsFor, leadTimeFor } from "../../utils/productSpecs";
 import { variantChoicesFor } from "../../utils/variantChoices";
 import { defaultSkuIdForProduct, getCatalogItem } from "../../../shared/pricing";
-
-const ORIGINAL_PRICE_MULTIPLIER = 1.3;
 
 export const ProductDetail = ({ product }: { product: Product }) => {
   const { id, name, images, shortDetails, details, type } = product;
@@ -86,7 +85,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
                 <span className="visually-hidden">Originally </span>
                 {formatPrice(displayPrice * ORIGINAL_PRICE_MULTIPLIER)}
               </span>
-              <span className="tag-mark">30% off</span>
+              <span className="tag-mark">{DISCOUNT_PERCENT}% off</span>
             </p>
 
             {shortDetails.map((detail) => (

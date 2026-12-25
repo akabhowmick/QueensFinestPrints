@@ -47,9 +47,13 @@ export interface OrderTotal {
   totalCents: number;
 }
 
+// PENDING means PayPal accepted the payment but is holding it (e.g. an eCheck
+// or a review), so the shop shouldn't ship until it clears.
+export type PaymentStatus = "COMPLETED" | "PENDING";
+
 export interface CaptureSummary extends OrderTotal {
   orderId: string;
-  status: string;
+  status: PaymentStatus;
 }
 
 const CURRENCY = "USD";

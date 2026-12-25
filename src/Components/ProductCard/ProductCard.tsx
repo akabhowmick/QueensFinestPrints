@@ -5,10 +5,7 @@ import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
 import { CropMarks } from "../CropMarks/CropMarks";
 import { formatPrice } from "../../utils/formatPrice";
-
-// The site's existing "30% off" presentation: the struck-through original is
-// derived from the current price for display only.
-const ORIGINAL_PRICE_MULTIPLIER = 1.3;
+import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../../utils/salePrice";
 
 export const ProductCard = ({
   product,
@@ -61,7 +58,7 @@ export const ProductCard = ({
             <span className="visually-hidden">Originally </span>
             {formatPrice(price * ORIGINAL_PRICE_MULTIPLIER)}
           </span>
-          <span className="tag-mark">30% off</span>
+          <span className="tag-mark">{DISCOUNT_PERCENT}% off</span>
         </p>
       </div>
 

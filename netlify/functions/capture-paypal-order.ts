@@ -4,6 +4,7 @@ import {
   centsToDollarString,
   type CaptureSummary,
   type OrderTotal,
+  type PaymentStatus,
 } from "../../shared/pricing";
 import { jsonResponse, paypalRequest, PayPalApiError, type PayPalOrder } from "./_shared/paypal";
 
@@ -74,7 +75,7 @@ export default async (req: Request): Promise<Response> => {
   }
 
   if (order.status === "COMPLETED") {
-    return jsonResponse(200, buildSummary(order, authoritative));
+    return paymentResponse(order, authoritative);
   }
 
   try {
@@ -86,30 +87,67 @@ export default async (req: Request): Promise<Response> => {
         // Derived deterministically from orderId so a retried or
         // double-submitted capture reuses the same idempotency key instead
         // of charging the customer twice.
-        headers: { "PayPal-Request-Id": `capture-${orderId}` },
+        headers: {
+          "PayPal-Request-Id": `capture-${orderId}`,
+          Prefer: "return=representation",
+        },
       }
     );
-    return jsonResponse(200, buildSummary(captured, authoritative));
+    return paymentResponse(captured, authoritative);
   } catch (error) {
-    if (error instanceof PayPalApiError && isAlreadyCaptured(error)) {
-      return jsonResponse(200, buildSummary(order, authoritative));
+    if (hasIssue(error, "ORDER_ALREADY_CAPTURED")) {
+      // Our copy of the order predates that capture, so fetch the current one.
+      try {
+        const current = await paypalRequest<PayPalOrder>(
+          `/v2/checkout/orders/${encodeURIComponent(orderId)}`,
+          { method: "GET" }
+        );
+        return paymentResponse(current, authoritative);
+      } catch (lookupError) {
+        logPaypalError("order lookup after capture", lookupError);
+        return jsonResponse(502, { error: "Unable to verify payment. Please try again." });
+      }
+    }
+    if (hasIssue(error, "INSTRUMENT_DECLINED")) {
+      return declinedResponse();
     }
     logPaypalError("capture", error);
     return jsonResponse(502, { error: "Payment could not be completed. Please try again." });
   }
 };
 
-function isAlreadyCaptured(error: PayPalApiError): boolean {
+function hasIssue(error: unknown, issue: string): boolean {
+  if (!(error instanceof PayPalApiError)) return false;
   const body = error.body as { details?: Array<{ issue?: string }> } | null;
-  return Boolean(body?.details?.some((detail) => detail.issue === "ORDER_ALREADY_CAPTURED"));
+  return Boolean(body?.details?.some((detail) => detail.issue === issue));
 }
 
-function buildSummary(order: PayPalOrder, authoritative: OrderTotal): CaptureSummary {
-  return {
-    orderId: order.id,
-    status: order.status,
-    ...authoritative,
-  };
+function declinedResponse(): Response {
+  return jsonResponse(402, { error: "Payment was declined.", code: "PAYMENT_DECLINED" });
+}
+
+// An order can be COMPLETED while the payment inside it was declined or is on
+// hold, so the capture's own status decides whether the customer has paid.
+function paymentResponse(order: PayPalOrder, authoritative: OrderTotal): Response {
+  const captureStatus = order.purchase_units?.[0]?.payments?.captures?.[0]?.status;
+
+  let status: PaymentStatus;
+  if (captureStatus === "COMPLETED") {
+    status = "COMPLETED";
+  } else if (captureStatus === "PENDING" || captureStatus === undefined) {
+    // No status at all is unexpected. Money may have moved, so report it as
+    // unconfirmed instead of telling the customer it failed.
+    if (captureStatus === undefined) {
+      console.error("capture-paypal-order: no capture status for order", order.id);
+    }
+    status = "PENDING";
+  } else {
+    console.error("capture-paypal-order: payment not completed", order.id, captureStatus);
+    return declinedResponse();
+  }
+
+  const summary: CaptureSummary = { orderId: order.id, status, ...authoritative };
+  return jsonResponse(200, summary);
 }
 
 function logPaypalError(context: string, error: unknown) {

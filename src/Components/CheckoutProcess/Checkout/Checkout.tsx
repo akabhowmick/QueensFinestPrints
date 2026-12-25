@@ -11,25 +11,46 @@ import { Shipping } from "../Shipping/Shipping";
 import { Payment } from "../Payment/Payment";
 import Review from "../Review/Review";
 import type { CaptureSummary } from "../../../../shared/pricing";
+import { useCartContext } from "../../../providers/CartProvider";
+import { useUserContext } from "../../../providers/UserProvider";
+import { orderEmailEndpoint } from "../../../utils/ApiKeys";
+import {
+  buildOrderEmailFields,
+  sendOrderEmail,
+  type OrderEmailStatus,
+  type PaidOrder,
+} from "../../../utils/orderEmail";
 
 const steps = ["Shipping address", "Payment details", "Review your order"];
 
 export default function Checkout() {
   const [activeStep, setActiveStep] = React.useState(0);
-  // The confirmation email and the order-summary screen must reflect what
-  // the server actually captured, not cart state -- this is set once from
-  // the capture function's response and never from anything computed
-  // client-side.
-  const [orderSummary, setOrderSummary] = React.useState<CaptureSummary | null>(null);
+  // Totals come from the capture function's response, never from cart state.
+  // Set once, when the payment is captured.
+  const [paidOrder, setPaidOrder] = React.useState<PaidOrder | null>(null);
+  const [emailStatus, setEmailStatus] = React.useState<OrderEmailStatus>("sending");
+  const { cartItems, clearCart } = useCartContext();
+  const { user, order } = useUserContext();
+
+  // Emails the shop as soon as the payment is captured, so an order never
+  // depends on the customer clicking through the last step.
+  const handleCaptureSuccess = async (summary: CaptureSummary) => {
+    const emailFields = buildOrderEmailFields({ summary, items: cartItems, user, orderNumber: order });
+    setPaidOrder({ summary, items: cartItems, emailFields });
+    setActiveStep(2);
+    clearCart();
+    const sent = await sendOrderEmail(orderEmailEndpoint, emailFields);
+    setEmailStatus(sent ? "sent" : "failed");
+  };
 
   function getStepContent(step: number) {
     switch (step) {
       case 0:
         return <Shipping handleNext={handleNext} />;
       case 1:
-        return <Payment handleNext={handleNext} onCaptureSuccess={setOrderSummary} />;
+        return <Payment onCaptureSuccess={handleCaptureSuccess} />;
       case 2:
-        return <Review orderSummary={orderSummary} />;
+        return <Review paidOrder={paidOrder} emailStatus={emailStatus} />;
       default:
         throw new Error("Unknown step");
     }
