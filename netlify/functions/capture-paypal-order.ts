@@ -6,7 +6,9 @@ import {
   type OrderTotal,
   type PaymentStatus,
 } from "../../shared/pricing";
-import { jsonResponse, paypalRequest, PayPalApiError, type PayPalOrder } from "./_shared/paypal";
+import { jsonResponse } from "./_shared/http";
+import { markOrderPaid } from "./_shared/orders";
+import { paypalRequest, PayPalApiError, type PayPalOrder } from "./_shared/paypal";
 
 const CaptureOrderSchema = z.object({ orderId: z.string().min(1) }).strict();
 
@@ -75,7 +77,7 @@ export default async (req: Request): Promise<Response> => {
   }
 
   if (order.status === "COMPLETED") {
-    return paymentResponse(order, authoritative);
+    return await paymentResponse(order, authoritative);
   }
 
   try {
@@ -93,7 +95,7 @@ export default async (req: Request): Promise<Response> => {
         },
       }
     );
-    return paymentResponse(captured, authoritative);
+    return await paymentResponse(captured, authoritative);
   } catch (error) {
     if (hasIssue(error, "ORDER_ALREADY_CAPTURED")) {
       // Our copy of the order predates that capture, so fetch the current one.
@@ -102,7 +104,7 @@ export default async (req: Request): Promise<Response> => {
           `/v2/checkout/orders/${encodeURIComponent(orderId)}`,
           { method: "GET" }
         );
-        return paymentResponse(current, authoritative);
+        return await paymentResponse(current, authoritative);
       } catch (lookupError) {
         logPaypalError("order lookup after capture", lookupError);
         return jsonResponse(502, { error: "Unable to verify payment. Please try again." });
@@ -128,7 +130,10 @@ function declinedResponse(): Response {
 
 // An order can be COMPLETED while the payment inside it was declined or is on
 // hold, so the capture's own status decides whether the customer has paid.
-function paymentResponse(order: PayPalOrder, authoritative: OrderTotal): Response {
+async function paymentResponse(
+  order: PayPalOrder,
+  authoritative: OrderTotal
+): Promise<Response> {
   const captureStatus = order.purchase_units?.[0]?.payments?.captures?.[0]?.status;
 
   let status: PaymentStatus;
@@ -146,6 +151,7 @@ function paymentResponse(order: PayPalOrder, authoritative: OrderTotal): Respons
     return declinedResponse();
   }
 
+  await markOrderPaid(order.id, status, authoritative);
   const summary: CaptureSummary = { orderId: order.id, status, ...authoritative };
   return jsonResponse(200, summary);
 }

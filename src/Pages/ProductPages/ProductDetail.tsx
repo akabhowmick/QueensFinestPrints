@@ -1,7 +1,7 @@
 import "./ProductDetail.css";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import CheckIcon from "@mui/icons-material/Check";
+import { Icon } from "../../Components/Icon/Icon";
 import { Product } from "../../Types/interfaces";
 import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
@@ -66,7 +66,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
 
       <div className="pdp__layout">
         <section className="pdp__gallery" aria-label={`${name} photos`}>
-          <ImageCarousel images={images} name={name} />
+          <ImageCarousel images={images} thumbnails={product.galleryThumbnails} name={name} />
         </section>
 
         <section className="pdp__info" aria-labelledby="pdp-title">
@@ -114,7 +114,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
                           onChange={() => setSelectedSku(choice.skuId)}
                         />
                         <span className="option-chip__check" aria-hidden="true">
-                          {checked && <CheckIcon fontSize="inherit" />}
+                          {checked && <Icon name="check" />}
                         </span>
                         <span className="option-chip__label">{choice.label}</span>
                         {choicePrice && (
@@ -135,9 +135,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
               </button>
               <p className="pdp__turnaround">
                 <CropMarks tone="mark" />
-                {/* TODO: confirm real print turnaround with the shop (qfp-TODO.md).
-                    Falls back to the lead time stated in each product's own copy. */}
-                Printed in Queens. Ready in {leadTime ?? "7–10 days"}.
+                Printed in Queens. Ready in {leadTime} once you approve the design.
               </p>
               <p className="pdp__note">
                 Personalize colors and lettering in your cart, or{" "}

@@ -1,5 +1,3 @@
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
-
 interface options {
   name: string | number;
   price: number;
@@ -26,8 +24,11 @@ export interface Product {
   shortDetails: string[];
   details: string[];
   images: string[];
-  /** Small (330w) variant of images[0] for the product grid's srcset. */
-  thumbnail?: string;
+  /** 160px square versions of `images`, in the same order. */
+  galleryThumbnails: string[];
+  /** 4:3 versions of the first photo, 330px and 660px wide. */
+  thumbnail: string;
+  cardImage: string;
   desc: string;
   quantity: number;
   id: number;
@@ -45,6 +46,7 @@ export interface User {
   email: string;
   phone: string;
   addressLine1: string;
+  addressLine2: string;
   city: string;
   state: string;
   country: string;
@@ -54,9 +56,4 @@ export interface User {
 export interface SiteLink {
   name: string;
   path: string;
-}
-
-export interface faIcon {
-  link: string;
-  icon: IconProp;
 }

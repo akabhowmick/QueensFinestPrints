@@ -12,8 +12,6 @@ This is an e-commerce website specializing in 3D custom designs, with a focus on
 
 ## Technologies Used
 - React
-- React-Bootstrap
-- Firebase 
 - MUI 
 - React Router Dom 
 - PayPal integration
@@ -53,3 +51,9 @@ npm run typecheck:functions
 ## Tests
 
 `npm test` runs the pricing, payment-function and order-email tests against a fake PayPal, so it never charges anyone or sends email.
+
+## Orders and addresses
+
+Checkout ships within the United States only. `verify-address` checks the address with the US Census Bureau's free lookup and offers a correction; it never blocks an order.
+
+Orders are saved in Netlify Blobs. To see them, open the project in Netlify and go to Data & Storage > Blobs > `orders-live`. Paid orders start with `paid/`. Unpaid checkouts start with `unpaid/` and are deleted after about a week by `delete-old-unpaid-orders`. An order on hold at PayPal is saved with `paymentStatus: "PENDING"`, which does not update by itself when the payment clears.

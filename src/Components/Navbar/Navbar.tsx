@@ -1,16 +1,18 @@
 import "./Navbar.css";
-import MenuIcon from "@mui/icons-material/Menu";
-import CloseIcon from "@mui/icons-material/Close";
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import { Icon } from "../Icon/Icon";
 import { NavLink, Outlet, ScrollRestoration } from "react-router-dom";
 
-import { Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import navbarLogo from "../../assets/Main/logo.webp";
 import { links } from "../../utils/NavbarAndFooterLinks";
 import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
-import { CartDrawer } from "../../Pages/Cart/CartDrawer";
+
+// Loaded the first time the cart is opened, to keep it out of the first page load.
+const CartDrawer = lazy(() =>
+  import("../../Pages/Cart/CartDrawer").then((m) => ({ default: m.CartDrawer }))
+);
 
 const mobileMenuId = "mobile-nav-menu";
 
@@ -19,7 +21,9 @@ const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
 
 export const Navbar = () => {
   const { cartItems } = useCartContext();
-  const { openCart } = useCartUI();
+  const { isCartOpen, openCart } = useCartUI();
+  const [cartWasOpened, setCartWasOpened] = useState(false);
+  if (isCartOpen && !cartWasOpened) setCartWasOpened(true);
   const [showNavbar, setShowNavbar] = useState(false);
 
   const closeMenu = () => setShowNavbar(false);
@@ -68,7 +72,7 @@ export const Navbar = () => {
               }}
               aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
             >
-              <ShoppingBagOutlinedIcon fontSize="small" aria-hidden="true" />
+              <Icon name="bag" size="1.25rem" />
               <span className="cart-trigger__label">Cart</span>
               {cartCount > 0 && (
                 <span className="cart-trigger__count" aria-hidden="true">
@@ -84,7 +88,7 @@ export const Navbar = () => {
               aria-controls={mobileMenuId}
               aria-label={showNavbar ? "Close menu" : "Open menu"}
             >
-              {showNavbar ? <CloseIcon /> : <MenuIcon />}
+              <Icon name={showNavbar ? "close" : "menu"} size="1.5rem" />
             </button>
           </div>
         </nav>
@@ -97,7 +101,11 @@ export const Navbar = () => {
           <Outlet />
         </Suspense>
       </main>
-      <CartDrawer />
+      {cartWasOpened && (
+        <Suspense fallback={null}>
+          <CartDrawer />
+        </Suspense>
+      )}
     </div>
   );
 };

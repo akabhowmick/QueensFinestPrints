@@ -21,7 +21,8 @@ const resolveApiBase = (env: string): string => {
 // runtime error on the first real request.
 const PAYPAL_CLIENT_ID = requireEnv("PAYPAL_CLIENT_ID");
 const PAYPAL_SECRET = requireEnv("PAYPAL_SECRET");
-const PAYPAL_API_BASE = resolveApiBase(requireEnv("PAYPAL_ENV"));
+export const PAYPAL_ENV = requireEnv("PAYPAL_ENV");
+const PAYPAL_API_BASE = resolveApiBase(PAYPAL_ENV);
 
 let cachedToken: { accessToken: string; expiresAt: number } | null = null;
 
@@ -110,15 +111,4 @@ export interface PayPalOrder {
     items?: PayPalOrderItem[];
     payments?: { captures?: Array<{ id: string; status: string }> };
   }>;
-}
-
-export function jsonResponse(
-  status: number,
-  body: unknown,
-  extraHeaders?: Record<string, string>
-): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...extraHeaders },
-  });
 }

@@ -69,8 +69,8 @@ export const TermsOfService = () => (
         heading: "Timing",
         body: (
           <p>
-            Production usually takes several days to a few weeks depending on the item and our
-            workload. Estimated dates are estimates, not guarantees. See{" "}
+            Production usually takes 7–10 days from when you approve the rendering, depending on the
+            item and our workload. These times are estimates, not guarantees. See{" "}
             <Link to="/shipping">Shipping</Link>.
           </p>
         ),

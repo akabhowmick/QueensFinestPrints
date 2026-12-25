@@ -73,8 +73,13 @@ export const PrivacyPolicy = () => (
                 our Google form.
               </li>
               <li>
-                <strong>Netlify</strong> hosts the website and runs the code that creates and
-                confirms PayPal orders. Like any host, it keeps standard server logs.
+                <strong>Netlify</strong> hosts the website, runs the code that creates and confirms
+                PayPal orders, and stores our order records. Like any host, it keeps standard server
+                logs.
+              </li>
+              <li>
+                <strong>The US Census Bureau</strong> address lookup receives your street address,
+                without your name, so we can check it before you pay.
               </li>
               <li>
                 <strong>Google Fonts</strong> serves the site's typefaces, so your browser contacts
@@ -103,9 +108,10 @@ export const PrivacyPolicy = () => (
         heading: "How long we keep it",
         body: (
           <p>
-            We keep order emails and uploaded photos for as long as we need them to fulfil the
+            We keep order records, order emails and uploaded photos for as long as we need them to fulfil the
             order, handle any replacement or question about it, and meet tax and record-keeping
             obligations. Contact messages are kept until the conversation is finished.
+            If you start checkout but don't pay, we delete those details after about a week.
           </p>
         ),
       },

@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { useUserContext } from "../../../providers/UserProvider";
 import { orderReviewFormId, uploadImagePage } from "../../../utils/ApiKeys";
 import { centsToDollarString } from "../../../../shared/pricing";
-import type { OrderEmailStatus, PaidOrder } from "../../../utils/orderEmail";
+import { formatAddress, type OrderEmailStatus, type PaidOrder } from "../../../utils/orderEmail";
 
 const EMAIL_MESSAGES: Record<OrderEmailStatus, string> = {
   sending: "Sending your order to the shop…",
@@ -31,7 +31,6 @@ export default function Review({
   // Every figure comes from the capture function's response. The cart items are
   // only used for images and descriptions.
   const { summary, items, emailFields } = paidOrder;
-  const address = [user.addressLine1, user.city, user.state, user.country, user.zipCode].join(", ");
 
   return (
     <React.Fragment>
@@ -78,7 +77,7 @@ export default function Review({
             Shipping
           </Typography>
           <Typography gutterBottom>{`${user.firstName} ${user.lastName}`}</Typography>
-          <Typography gutterBottom>{address}</Typography>
+          <Typography gutterBottom>{formatAddress(user)}</Typography>
         </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           <Typography variant="h6" id="order-number">

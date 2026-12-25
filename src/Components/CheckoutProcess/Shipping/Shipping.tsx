@@ -1,141 +1,146 @@
-import { Button, Container, Grid, Typography, TextField, Box } from "@mui/material";
-import { useState } from "react";
+import { Button, Container, Grid, Typography, TextField, Box, MenuItem } from "@mui/material";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useUserContext } from "../../../providers/UserProvider";
-import { initialUserValues } from "../../../utils/HelpfulText";
+import { checkAddress } from "../../../utils/checkAddress";
+import type { User } from "../../../Types/interfaces";
+import { US_STATES, ZIP_PATTERN, type AddressCheckResult } from "../../../../shared/address";
+
+const ADDRESS_FIELDS = ["addressLine1", "city", "state", "zipCode"];
 
 export const Shipping = ({ handleNext }: { handleNext: () => void }) => {
-  const [formValues, setFormValues] = useState(initialUserValues);
-  const { setUser } = useUserContext();
+  const { user, setUser } = useUserContext();
+  const [formValues, setFormValues] = useState<User>(user);
+  const [isChecking, setIsChecking] = useState(false);
+  // Set when the lookup has a doubt about the address the customer typed.
+  const [concern, setConcern] = useState<AddressCheckResult | null>(null);
 
-  const onChange = (e: { target: { name: string; value: string } }) => {
+  const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormValues({ ...formValues, [e.target.name]: e.target.value });
+    if (ADDRESS_FIELDS.includes(e.target.name)) setConcern(null);
   };
 
-  const handleNextClick = (e: { preventDefault: () => void }) => {
-    e.preventDefault();
-    setUser(formValues);
+  const continueWith = (values: User) => {
+    setUser(values);
     handleNext();
   };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const values = Object.fromEntries(
+      Object.entries(formValues).map(([name, value]) => [name, value.trim()])
+    ) as unknown as User;
+    setFormValues(values);
+    setIsChecking(true);
+    const result = await checkAddress(values);
+    setIsChecking(false);
+    if (result.status === "not_found" || result.status === "suggestion") {
+      setConcern(result);
+    } else {
+      // A lookup that's down shouldn't cost the shop an order.
+      continueWith(values);
+    }
+  };
+
+  const field = (name: keyof User, label: string, size: number, props: object = {}) => (
+    <Grid size={size}>
+      <TextField
+        id={`checkout-${name}`}
+        name={name}
+        label={label}
+        onChange={onChange}
+        value={formValues[name]}
+        fullWidth
+        variant="standard"
+        required
+        disabled={isChecking}
+        {...props}
+      />
+    </Grid>
+  );
 
   return (
     <Grid container>
       <Grid size={12}>
         <Container maxWidth="md">
-          <Box component="form" onSubmit={(e) => handleNextClick(e)} className="shipping-form">
+          <Box component="form" onSubmit={handleSubmit} className="shipping-form">
             <Grid container spacing={2}>
               <Grid size={12}>
                 <Typography sx={{ fontSize: "1.25rem", marginBottom: "0" }}>
                   Your details
                 </Typography>
               </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="firstName"
-                  label="First Name"
-                  onChange={onChange}
-                  value={formValues.firstName}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="lastName"
-                  label="Last Name"
-                  onChange={onChange}
-                  value={formValues.lastName}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={12}>
-                <TextField
-                  name="email"
-                  label="Email"
-                  onChange={onChange}
-                  value={formValues.email}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={12}>
-                <TextField
-                  name="phone"
-                  label="Phone"
-                  onChange={onChange}
-                  value={formValues.phone}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <hr />
+              {field("firstName", "First Name", 6, { autoComplete: "given-name", slotProps: { htmlInput: { maxLength: 100 } } })}
+              {field("lastName", "Last Name", 6, { autoComplete: "family-name", slotProps: { htmlInput: { maxLength: 100 } } })}
+              {field("email", "Email", 12, { type: "email", autoComplete: "email", slotProps: { htmlInput: { maxLength: 254 } } })}
+              {field("phone", "Phone", 12, { type: "tel", autoComplete: "tel", slotProps: { htmlInput: { maxLength: 40 } } })}
               <Grid size={12}>
                 <Typography sx={{ fontSize: "1.25rem", marginBottom: "0" }}>Address</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  We ship within the United States only.
+                </Typography>
               </Grid>
-              <Grid size={12}>
-                <TextField
-                  name="addressLine1"
-                  label="Address Line 1"
-                  onChange={onChange}
-                  value={formValues.addressLine1}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="city"
-                  label="City"
-                  onChange={onChange}
-                  value={formValues.city}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="state"
-                  label="State"
-                  onChange={onChange}
-                  value={formValues.state}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="country"
-                  label="Country"
-                  onChange={onChange}
-                  value={formValues.country}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
-              </Grid>
-              <Grid size={6}>
-                <TextField
-                  name="zipCode"
-                  label="Zip Code"
-                  onChange={onChange}
-                  value={formValues.zipCode}
-                  fullWidth
-                  variant="standard"
-                  required
-                />
+              {field("addressLine1", "Street Address", 12, { autoComplete: "address-line1", slotProps: { htmlInput: { maxLength: 200 } } })}
+              {field("addressLine2", "Apartment, Suite or Unit", 12, { required: false, autoComplete: "address-line2", slotProps: { htmlInput: { maxLength: 200 } } })}
+              {field("city", "City", 12, { autoComplete: "address-level2", slotProps: { htmlInput: { maxLength: 100 } } })}
+              {field("state", "State", 6, {
+                select: true,
+                autoComplete: "address-level1",
+                children: Object.entries(US_STATES).map(([code, stateName]) => (
+                  <MenuItem key={code} value={code}>
+                    {stateName}
+                  </MenuItem>
+                )),
+              })}
+              {field("zipCode", "Zip Code", 6, {
+                autoComplete: "postal-code",
+                slotProps: {
+                  htmlInput: { pattern: ZIP_PATTERN, title: "5-digit ZIP code", inputMode: "numeric" },
+                },
+              })}
+
+              <Grid size={12} role="status">
+                {concern?.status === "not_found" && (
+                  <Typography>
+                    We couldn't find this address. Please check the street, city and ZIP code. If
+                    it's right, you can keep it.
+                  </Typography>
+                )}
+                {concern?.suggestion && (
+                  <Typography>Did you mean {concern.suggestion.display}?</Typography>
+                )}
               </Grid>
 
+              {concern?.suggestion && (
+                <Grid size={12}>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={(e) => {
+                      if (!concern.suggestion || !e.currentTarget.form?.reportValidity()) return;
+                      const { city, zipCode } = concern.suggestion;
+                      continueWith({ ...formValues, city, zipCode });
+                    }}
+                  >
+                    Use this address
+                  </Button>
+                </Grid>
+              )}
               <Grid size={12}>
-                <Button fullWidth type="submit" variant="contained" color="primary">
-                  Next
-                </Button>
+                {concern ? (
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    onClick={(e) => {
+                      if (e.currentTarget.form?.reportValidity()) continueWith(formValues);
+                    }}
+                  >
+                    Keep the address I entered
+                  </Button>
+                ) : (
+                  <Button fullWidth type="submit" variant="contained" color="primary" disabled={isChecking}>
+                    {isChecking ? "Checking your address…" : "Next"}
+                  </Button>
+                )}
               </Grid>
             </Grid>
           </Box>

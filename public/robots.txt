@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /cart
+Disallow: /checkout
+Disallow: /thanks
+Disallow: /upload-image
+
+Sitemap: https://queensfinestprints.com/sitemap.xml

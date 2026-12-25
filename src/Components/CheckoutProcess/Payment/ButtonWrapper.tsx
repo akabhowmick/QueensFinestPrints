@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { DISPATCH_ACTION, PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
 import Swal from "sweetalert2";
+import { useUserContext } from "../../../providers/UserProvider";
+import { MAX_CUSTOMIZATION_LENGTH } from "../../../../shared/address";
 import type { Product } from "../../../Types/interfaces";
 import type { CaptureSummary } from "../../../../shared/pricing";
 const style = { layout: "vertical" };
@@ -18,12 +20,15 @@ const ButtonWrapper = ({
   currency,
   showSpinner,
   onCaptureSuccess,
+  onAddressRejected,
 }: {
   cartItems: Product[];
   currency: string;
   showSpinner: boolean;
   onCaptureSuccess: (summary: CaptureSummary) => void;
+  onAddressRejected: () => void;
 }) => {
+  const { user, order: orderNumber } = useUserContext();
   const [{ options, isPending }, dispatch] = usePayPalScriptReducer();
 
   useEffect(() => {
@@ -50,20 +55,39 @@ const ButtonWrapper = ({
         createOrder={async () => {
           const items = cartItems
             .filter((item): item is Product & { skuId: string } => typeof item.skuId === "string")
-            .map((item) => ({ id: item.skuId, quantity: item.quantity }));
+            .map((item) => ({
+              id: item.skuId,
+              quantity: item.quantity,
+              customizations: (item.requiredCustomizations ?? []).map(({ name, value }) => ({
+                name,
+                value: value.slice(0, MAX_CUSTOMIZATION_LENGTH),
+              })),
+            }));
+          // The shop ships within the US only, so the server sets the country.
+          const customer = { ...user, country: undefined };
 
           let response: Response;
           try {
             response = await fetch("/.netlify/functions/create-paypal-order", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ items }),
+              body: JSON.stringify({ orderNumber, customer, items }),
             });
           } catch {
             showPaymentError(
               "We couldn't reach the payment server. Please check your connection and try again."
             );
             throw new Error("create-order-network-error");
+          }
+
+          if (response.status === 422) {
+            Swal.fire({
+              icon: "error",
+              title: "Check your address",
+              text: "PayPal didn't accept this shipping address. Please check it and try again.",
+            });
+            onAddressRejected();
+            throw new Error("address-rejected");
           }
 
           if (!response.ok) {
@@ -112,7 +136,9 @@ const ButtonWrapper = ({
             text: "Your payment was cancelled. No charge was made.",
           });
         }}
-        onError={() => {
+        onError={(error) => {
+          // createOrder has already explained this one.
+          if (String(error).includes("address-rejected")) return;
           showPaymentError();
         }}
       />

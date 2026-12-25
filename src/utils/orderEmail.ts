@@ -22,6 +22,11 @@ const describeChoices = (product: Product | undefined): string => {
   return lines.length > 0 ? `\n${lines.join("\n")}` : "";
 };
 
+export const formatAddress = (user: User): string =>
+  [user.addressLine1, user.addressLine2, user.city, `${user.state} ${user.zipCode}`, user.country]
+    .filter(Boolean)
+    .join(", ");
+
 // What was bought and paid comes from the server's capture response. The cart
 // only supplies the personalization text, which the server never sees.
 export function buildOrderEmailFields({
@@ -54,7 +59,7 @@ export function buildOrderEmailFields({
     { name: "Phone-Number", value: user.phone },
     {
       name: "Shipping-Address",
-      value: [user.addressLine1, user.city, user.state, user.country, user.zipCode].join(", "),
+      value: formatAddress(user),
     },
     ...summary.items.map((line, index) => ({
       name: `Item-${index + 1}`,

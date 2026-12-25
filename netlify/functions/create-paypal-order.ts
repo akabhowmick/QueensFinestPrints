@@ -1,30 +1,8 @@
-import { z } from "zod";
-import {
-  calculateOrderTotal,
-  centsToDollarString,
-  MAX_QUANTITY_PER_ITEM,
-  type OrderTotal,
-} from "../../shared/pricing";
-import { jsonResponse, paypalRequest, PayPalApiError, type PayPalOrderItem } from "./_shared/paypal";
-
-// Deliberately .strict() at every level: an extra price/amount/total/currency
-// field anywhere in the body must fail validation rather than be silently
-// dropped, since a client that includes one of those fields is exactly the
-// tampering attempt this endpoint exists to reject.
-const CreateOrderSchema = z
-  .object({
-    items: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1),
-            quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_ITEM),
-          })
-          .strict()
-      )
-      .min(1),
-  })
-  .strict();
+import { calculateOrderTotal, centsToDollarString, type OrderTotal } from "../../shared/pricing";
+import { jsonResponse } from "./_shared/http";
+import { saveUnpaidOrder } from "./_shared/orders";
+import { paypalRequest, PayPalApiError, type PayPalOrderItem } from "./_shared/paypal";
+import { CreateOrderSchema } from "./_shared/schemas";
 
 export default async (req: Request): Promise<Response> => {
   if (req.method !== "POST") {
@@ -50,6 +28,7 @@ export default async (req: Request): Promise<Response> => {
     return jsonResponse(400, { error: "Invalid request." });
   }
 
+  const { customer } = parsed.data;
   const items: PayPalOrderItem[] = orderTotal.items.map((line) => ({
     name: line.name.slice(0, 127),
     sku: line.id,
@@ -87,13 +66,31 @@ export default async (req: Request): Promise<Response> => {
               },
             },
             items,
+            shipping: {
+              name: { full_name: `${customer.firstName} ${customer.lastName}` },
+              address: {
+                address_line_1: customer.addressLine1,
+                ...(customer.addressLine2 ? { address_line_2: customer.addressLine2 } : {}),
+                admin_area_2: customer.city,
+                admin_area_1: customer.state,
+                postal_code: customer.zipCode,
+                country_code: "US",
+              },
+            },
           },
         ],
+        // Ship to the address checked on our own form, not another one saved
+        // in the customer's PayPal account.
+        application_context: { shipping_preference: "SET_PROVIDED_ADDRESS" },
       },
     });
 
+    await saveUnpaidOrder(order.id, parsed.data, orderTotal);
     return jsonResponse(200, { orderId: order.id });
   } catch (error) {
+    if (isAddressRejection(error)) {
+      return jsonResponse(422, { error: "Address was not accepted.", code: "ADDRESS_REJECTED" });
+    }
     if (error instanceof PayPalApiError) {
       console.error("create-paypal-order: PayPal request failed", error.status, error.body);
     } else {
@@ -102,3 +99,13 @@ export default async (req: Request): Promise<Response> => {
     return jsonResponse(502, { error: "Unable to start payment. Please try again." });
   }
 };
+
+function isAddressRejection(error: unknown): boolean {
+  if (!(error instanceof PayPalApiError)) return false;
+  const body = error.body as { details?: Array<{ field?: string; issue?: string }> } | null;
+  return Boolean(
+    body?.details?.some(
+      ({ field, issue }) => field?.includes("/shipping/") || issue?.includes("SHIPPING_ADDRESS")
+    )
+  );
+}

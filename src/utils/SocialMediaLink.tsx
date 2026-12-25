@@ -1,13 +1,6 @@
-import {
-  faEbay,
-  faEtsy,
-  faFacebook,
-  faInstagram,
-} from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faIcon } from "../Types/interfaces";
+import { faEbay, faEtsy, faFacebook, faInstagram } from "@fortawesome/free-brands-svg-icons";
 
-const fontAwesomeIcons: (faIcon & { name: string })[] = [
+const socialLinks = [
   {
     name: "Facebook",
     link: "https://www.facebook.com/people/QueensFinest-Prints/pfbid02vTYUysTVy569mKjooAi9EJqWzrCUQMGfTaU8MDCbTBBxrG6HrxLwc9s9Y3AiwMVAl/",
@@ -18,10 +11,13 @@ const fontAwesomeIcons: (faIcon & { name: string })[] = [
   { name: "eBay", link: "https://www.ebay.com/usr/chris_cards_3", icon: faEbay },
 ];
 
-export const socialButtons = fontAwesomeIcons.map(({ link, icon, name }) => {
+export const socialButtons = socialLinks.map(({ link, icon, name }) => {
+  const [width, height, , , path] = icon.icon;
   return (
     <a href={link} key={link} aria-label={name} target="_blank" rel="noopener noreferrer">
-      <FontAwesomeIcon className="icon" icon={icon} aria-hidden="true" />
+      <svg className="icon" viewBox={`0 0 ${width} ${height}`} height="1em" fill="currentColor" aria-hidden="true">
+        <path d={String(path)} />
+      </svg>
     </a>
   );
 });

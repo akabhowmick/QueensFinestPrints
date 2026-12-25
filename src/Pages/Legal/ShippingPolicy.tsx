@@ -25,11 +25,15 @@ export const ShippingPolicy = () => (
         heading: "Production time",
         body: (
           <p>
-            Production typically takes several days to weeks, starting from the moment you approve
-            the rendering. Check the estimated delivery date shown when you order. Delays in
-            sending a usable image or approving the rendering move the date back.
+            Production usually takes 7–10 days, starting from the moment you approve the rendering.
+            Each product page shows its own time, and shipping time is extra. Delays in sending a
+            usable image or approving the rendering move the date back.
           </p>
         ),
+      },
+      {
+        heading: "Where we ship",
+        body: <p>We currently ship to addresses in the United States only.</p>,
       },
       {
         heading: "Cost",

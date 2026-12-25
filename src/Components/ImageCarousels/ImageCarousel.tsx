@@ -9,10 +9,18 @@ interface ImageForCarousel {
   thumbnailAlt: string;
 }
 
-export const ImageCarousel = ({ images, name }: { images: string[]; name: string }) => {
+export const ImageCarousel = ({
+  images,
+  thumbnails,
+  name,
+}: {
+  images: string[];
+  thumbnails: string[];
+  name: string;
+}) => {
   const imageArray: ImageForCarousel[] = images.map((image, index) => ({
     original: image,
-    thumbnail: image,
+    thumbnail: thumbnails[index],
     originalAlt: `${name} — image ${index + 1} of ${images.length}`,
     thumbnailAlt: `${name} thumbnail ${index + 1}`,
   }));
