@@ -1,10 +1,10 @@
-import AddIcon from "@mui/icons-material/Add";
-import RemoveIcon from "@mui/icons-material/Remove";
+import { Icon } from "../../Components/Icon/Icon";
 import { Link } from "react-router-dom";
 import { useCartContext } from "../../providers/CartProvider";
 import { Product } from "../../Types/interfaces";
 import { formatPrice } from "../../utils/formatPrice";
 import { variantChoicesFor } from "../../utils/variantChoices";
+import { MAX_CUSTOMIZATION_LENGTH } from "../../../shared/address";
 import { MAX_QUANTITY_PER_ITEM } from "../../../shared/pricing";
 
 // One cart line, shared by the drawer ("compact") and the /cart page ("full").
@@ -79,7 +79,7 @@ export const CartItem = ({
               disabled={quantity <= 1}
               aria-label={`Decrease quantity of ${name}`}
             >
-              <RemoveIcon fontSize="inherit" />
+              <Icon name="remove" />
             </button>
             <span className="stepper__count" aria-live="polite">
               <span className="visually-hidden">Quantity </span>
@@ -91,7 +91,7 @@ export const CartItem = ({
               disabled={quantity >= MAX_QUANTITY_PER_ITEM}
               aria-label={`Increase quantity of ${name}`}
             >
-              <AddIcon fontSize="inherit" />
+              <Icon name="add" />
             </button>
           </div>
           <button
@@ -114,6 +114,7 @@ export const CartItem = ({
                   id={fieldId(fieldName)}
                   type="text"
                   value={value}
+                  maxLength={MAX_CUSTOMIZATION_LENGTH}
                   placeholder="Optional"
                   onChange={(event) => changeItemCustomization(id, fieldName, event.target.value)}
                 />

@@ -1,5 +1,6 @@
 import * as React from "react";
 import "./Checkout.css";
+import { ThemeProvider } from "@mui/material/styles";
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
 import Stepper from "@mui/material/Stepper";
@@ -11,6 +12,7 @@ import { Shipping } from "../Shipping/Shipping";
 import { Payment } from "../Payment/Payment";
 import Review from "../Review/Review";
 import type { CaptureSummary } from "../../../../shared/pricing";
+import { muiTheme } from "../../../theme/muiTheme";
 import { useCartContext } from "../../../providers/CartProvider";
 import { useUserContext } from "../../../providers/UserProvider";
 import { orderEmailEndpoint } from "../../../utils/ApiKeys";
@@ -48,7 +50,12 @@ export default function Checkout() {
       case 0:
         return <Shipping handleNext={handleNext} />;
       case 1:
-        return <Payment onCaptureSuccess={handleCaptureSuccess} />;
+        return (
+          <Payment
+            onCaptureSuccess={handleCaptureSuccess}
+            onEditAddress={() => setActiveStep(0)}
+          />
+        );
       case 2:
         return <Review paidOrder={paidOrder} emailStatus={emailStatus} />;
       default:
@@ -61,7 +68,7 @@ export default function Checkout() {
   };
 
   return (
-    <>
+    <ThemeProvider theme={muiTheme}>
       <Container maxWidth="md" id="checkout-container">
         <Paper
           variant="outlined"
@@ -98,6 +105,6 @@ export default function Checkout() {
           )}
         </Paper>
       </Container>
-    </>
+    </ThemeProvider>
   );
 }

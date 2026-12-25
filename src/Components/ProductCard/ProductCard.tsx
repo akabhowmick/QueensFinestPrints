@@ -5,16 +5,18 @@ import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
 import { CropMarks } from "../CropMarks/CropMarks";
 import { formatPrice } from "../../utils/formatPrice";
-import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../../utils/salePrice";
 
 export const ProductCard = ({
   product,
   headingLevel = "h3",
+  loadFirst = false,
 }: {
   product: Product;
   headingLevel?: "h2" | "h3";
+  /** For a card visible without scrolling: fetch its photo right away. */
+  loadFirst?: boolean;
 }) => {
-  const { images, thumbnail, name, id, price, options, bulkOptions } = product;
+  const { cardImage, thumbnail, name, id, price, options, bulkOptions } = product;
   const { addToCart, cartItems } = useCartContext();
   const { openCart } = useCartUI();
 
@@ -27,17 +29,14 @@ export const ProductCard = ({
     <article className="product-card crop-host">
       <Link to={productPath} className="product-card__media" tabIndex={-1} aria-hidden="true">
         <img
-          src={images[0]}
-          srcSet={thumbnail ? `${thumbnail} 330w, ${images[0]} 800w` : undefined}
-          sizes={
-            thumbnail
-              ? "(max-width: 600px) 92vw, (max-width: 900px) 46vw, (max-width: 1200px) 30vw, 290px"
-              : undefined
-          }
+          src={cardImage}
+          srcSet={`${thumbnail} 330w, ${cardImage} 660w`}
+          sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, (max-width: 1200px) 30vw, 290px"
           alt=""
           width={400}
           height={300}
-          loading="lazy"
+          loading={loadFirst ? "eager" : "lazy"}
+          fetchPriority={loadFirst ? "high" : "auto"}
           decoding="async"
         />
         <CropMarks variant="hover" />
@@ -54,11 +53,6 @@ export const ProductCard = ({
             {hasVariants && <span className="product-card__from">From </span>}
             {formatPrice(price)}
           </span>
-          <span className="price-was">
-            <span className="visually-hidden">Originally </span>
-            {formatPrice(price * ORIGINAL_PRICE_MULTIPLIER)}
-          </span>
-          <span className="tag-mark">{DISCOUNT_PERCENT}% off</span>
         </p>
       </div>
 
@@ -69,9 +63,9 @@ export const ProductCard = ({
           if (!inCart) addToCart(id);
           openCart();
         }}
-        aria-label={inCart ? `${name} is in your cart. View cart` : `Add ${name} to cart`}
       >
         {inCart ? "In cart · View" : "Add to cart"}
+        <span className="visually-hidden">: {name}</span>
       </button>
     </article>
   );

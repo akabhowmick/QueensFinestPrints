@@ -2,7 +2,9 @@ import "./Cart.css";
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Drawer from "@mui/material/Drawer";
-import CloseIcon from "@mui/icons-material/Close";
+import { ThemeProvider } from "@mui/material/styles";
+import { Icon } from "../../Components/Icon/Icon";
+import { muiTheme } from "../../theme/muiTheme";
 import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
 import { CartItem } from "./CartItem";
@@ -28,6 +30,7 @@ export const CartDrawer = () => {
   const itemCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
+    <ThemeProvider theme={muiTheme}>
     <Drawer
       anchor="right"
       open={isCartOpen}
@@ -46,7 +49,7 @@ export const CartDrawer = () => {
           Your cart <span className="cart-drawer__count">({itemCount})</span>
         </h2>
         <button type="button" className="icon-button" onClick={closeCart} aria-label="Close cart">
-          <CloseIcon fontSize="small" />
+          <Icon name="close" size="1.25rem" />
         </button>
       </header>
 
@@ -70,5 +73,6 @@ export const CartDrawer = () => {
         </>
       )}
     </Drawer>
+    </ThemeProvider>
   );
 };

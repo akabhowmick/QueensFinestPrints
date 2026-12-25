@@ -16,14 +16,17 @@ export const dimensionsFor = (product: Product): string | undefined => {
   return tidy(line.replace(/^(the (final )?product is|measurements:|size:)\s*/i, ""));
 };
 
-export const leadTimeFor = (product: Product): string | undefined => {
+// The shop's usual production time, for products whose own copy doesn't state one.
+const USUAL_LEAD_TIME = "7–10 days";
+
+export const leadTimeFor = (product: Product): string => {
   for (const detail of allCopy(product)) {
     const range = detail.match(/(\d+)\s*-\s*(\d+)\s*days/i);
     if (range) return `${range[1]}–${range[2]} days`;
     const upTo = detail.match(/(\d+)\s*days or less/i);
     if (upTo) return `${upTo[1]} days or less`;
   }
-  return undefined;
+  return USUAL_LEAD_TIME;
 };
 
 export const fitsFor = (product: Product): string | undefined => {

@@ -31,7 +31,7 @@ export const ProductPage = ({
         {categoryLedes[pageContent]}
       </PageIntro>
       <section className="container" aria-label={pageHeader}>
-        <ProductGrid productList={productList} headingLevel="h2" />
+        <ProductGrid productList={productList} headingLevel="h2" aboveTheFold />
       </section>
     </div>
   );

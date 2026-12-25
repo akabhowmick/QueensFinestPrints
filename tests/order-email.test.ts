@@ -14,9 +14,10 @@ const user = {
   email: "buyer@example.com",
   phone: "555-0100",
   addressLine1: "1 Main St",
+  addressLine2: "Apt 2",
   city: "Queens",
   state: "NY",
-  country: "US",
+  country: "United States",
   zipCode: "11101",
 };
 const items = [
@@ -34,9 +35,9 @@ afterEach(() => vi.unstubAllGlobals());
 describe("order email", () => {
   it("includes the address, PayPal id, personalization and the captured total", () => {
     const email = build();
-    expect(email["Shipping-Address"]).toBe("1 Main St, Queens, NY, US, 11101");
+    expect(email["Shipping-Address"]).toBe("1 Main St, Apt 2, Queens, NY 11101, United States");
     expect(email["PayPal-Order-ID"]).toBe("PAYPAL1");
-    expect(email["Total-Cost"]).toBe("$26.75");
+    expect(email["Total-Cost"]).toBe("$26.78");
     expect(email["Payment-Status"]).toBe("Paid");
     expect(email["Item-1"]).toContain("Quantity: 2");
     expect(email["Item-1"]).toContain("Color: Blue");

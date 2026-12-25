@@ -5,15 +5,14 @@ import {
   MAX_DISTINCT_ITEMS,
   MAX_QUANTITY_PER_ITEM,
 } from "../shared/pricing";
-import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../src/utils/salePrice";
 
 describe("calculateOrderTotal", () => {
-  it("adds 8.75% tax and $5 shipping to the catalog price", () => {
+  it("adds 8.875% tax and $5 shipping to the catalog price", () => {
     expect(calculateOrderTotal([{ id: "5", quantity: 2 }])).toMatchObject({
       subtotalCents: 2000,
-      taxCents: 175,
+      taxCents: 178,
       shippingCents: 500,
-      totalCents: 2675,
+      totalCents: 2678,
     });
   });
 
@@ -42,9 +41,4 @@ describe("calculateOrderTotal", () => {
     const lines = Array.from({ length: MAX_DISTINCT_ITEMS + 1 }, () => ({ id: "5", quantity: 1 }));
     expect(() => calculateOrderTotal(lines)).toThrow();
   });
-});
-
-it("shows a discount badge that matches the struck-through price", () => {
-  const original = 25 * ORIGINAL_PRICE_MULTIPLIER;
-  expect(DISCOUNT_PERCENT).toBe(Math.round(((original - 25) / original) * 100));
 });

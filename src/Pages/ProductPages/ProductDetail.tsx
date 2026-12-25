@@ -1,7 +1,7 @@
 import "./ProductDetail.css";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import CheckIcon from "@mui/icons-material/Check";
+import { Icon } from "../../Components/Icon/Icon";
 import { Product } from "../../Types/interfaces";
 import { useCartContext } from "../../providers/CartProvider";
 import { useCartUI } from "../../providers/CartUIProvider";
@@ -9,7 +9,6 @@ import { ImageCarousel } from "../../Components/ImageCarousels/ImageCarousel";
 import { CropMarks } from "../../Components/CropMarks/CropMarks";
 import { fullDetailedDetails } from "../../utils/HelpfulText";
 import { formatPrice } from "../../utils/formatPrice";
-import { DISCOUNT_PERCENT, ORIGINAL_PRICE_MULTIPLIER } from "../../utils/salePrice";
 import { dimensionsFor, fitsFor, leadTimeFor } from "../../utils/productSpecs";
 import { variantChoicesFor } from "../../utils/variantChoices";
 import { defaultSkuIdForProduct, getCatalogItem } from "../../../shared/pricing";
@@ -66,7 +65,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
 
       <div className="pdp__layout">
         <section className="pdp__gallery" aria-label={`${name} photos`}>
-          <ImageCarousel images={images} name={name} />
+          <ImageCarousel images={images} thumbnails={product.galleryThumbnails} name={name} />
         </section>
 
         <section className="pdp__info" aria-labelledby="pdp-title">
@@ -81,11 +80,6 @@ export const ProductDetail = ({ product }: { product: Product }) => {
 
             <p className="pdp__price">
               <span className="pdp__price-now">{formatPrice(displayPrice)}</span>
-              <span className="price-was">
-                <span className="visually-hidden">Originally </span>
-                {formatPrice(displayPrice * ORIGINAL_PRICE_MULTIPLIER)}
-              </span>
-              <span className="tag-mark">{DISCOUNT_PERCENT}% off</span>
             </p>
 
             {shortDetails.map((detail) => (
@@ -114,7 +108,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
                           onChange={() => setSelectedSku(choice.skuId)}
                         />
                         <span className="option-chip__check" aria-hidden="true">
-                          {checked && <CheckIcon fontSize="inherit" />}
+                          {checked && <Icon name="check" />}
                         </span>
                         <span className="option-chip__label">{choice.label}</span>
                         {choicePrice && (
@@ -135,9 +129,7 @@ export const ProductDetail = ({ product }: { product: Product }) => {
               </button>
               <p className="pdp__turnaround">
                 <CropMarks tone="mark" />
-                {/* TODO: confirm real print turnaround with the shop (qfp-TODO.md).
-                    Falls back to the lead time stated in each product's own copy. */}
-                Printed in Queens. Ready in {leadTime ?? "7–10 days"}.
+                Printed in Queens. Ready in {leadTime} once you approve the design.
               </p>
               <p className="pdp__note">
                 Personalize colors and lettering in your cart, or{" "}

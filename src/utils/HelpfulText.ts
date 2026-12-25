@@ -9,7 +9,7 @@ const orderProcessing = [
   "1. Upload images of the logo (see below for the guidelines).",
   "2. We'll review your photos and reach out to you if it's not sufficient for modeling. We may ask for a higher-quality photo or suggest an alternative image/angles that will work better.",
   "3. Once we've received a suitable image, we'll produce a rendering of how the finished product will come out for you to approve.",
-  "4. Once the rendering is approved we will begin production of the final product to ship to you. This process typically takes several days to weeks, so be sure to check the estimated delivery date provided when you place the order.",
+  "4. Once the rendering is approved we will begin production of the final product to ship to you. Production usually takes 7-10 days from your approval. Each product page shows its own time.",
 ];
 
 const photoGuidelines = [
@@ -42,9 +42,10 @@ export const initialUserValues = {
   email: "",
   phone: "",
   addressLine1: "",
+  addressLine2: "",
   city: "",
   state: "",
-  country: "",
+  country: "United States",
   zipCode: "",
 };
 
