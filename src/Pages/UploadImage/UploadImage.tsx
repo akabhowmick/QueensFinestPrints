@@ -66,7 +66,11 @@ export const UploadImageForm = () => {
               id="Image-for-Customization"
               name="Image-for-Customization"
               accept="image/png, image/jpeg"
+              aria-describedby="image-help"
             />
+            <p id="image-help">
+              One JPG or PNG file, up to 9 MB. A large, sharp image works best.
+            </p>
           </div>
           <div className="form-actions">
             <button type="submit" className="btn btn-primary btn-block">

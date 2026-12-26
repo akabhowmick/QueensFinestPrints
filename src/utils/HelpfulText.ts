@@ -15,6 +15,7 @@ const orderProcessing = [
 const photoGuidelines = [
   "1. Choose a high-resolution photo of all important angles.",
   "2. Ensure the subject is centered and in focus.",
+  "3. Use JPG or PNG files. You can add up to 5 images at checkout, 9 MB in total.",
 ];
 
 const howToUploadPhoto = [

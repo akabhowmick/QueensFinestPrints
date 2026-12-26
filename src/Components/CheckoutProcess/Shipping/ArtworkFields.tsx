@@ -33,8 +33,8 @@ export const ArtworkFields = ({
           Your logo or photos (optional)
         </Typography>
         <Typography variant="body2" color="text.secondary" id="artwork-help">
-          Add them here and we'll get them with your order. JPG or PNG, up to {MAX_ARTWORK_FILES}{" "}
-          images and 9 MB in total.
+          Add them here and we'll get them with your order. JPG or PNG files only, up to{" "}
+          {MAX_ARTWORK_FILES} images and 9 MB in total. Large, sharp images work best.
         </Typography>
       </Grid>
       <Grid size={12}>
