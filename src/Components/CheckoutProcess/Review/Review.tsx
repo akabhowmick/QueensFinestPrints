@@ -36,6 +36,8 @@ export default function Review({
   // Every figure comes from the capture function's response. The cart items are
   // only used for images and descriptions.
   const { summary, items, emailFields } = paidOrder;
+  // Only once the shop has the order. Before that, leaving the page would lose it.
+  const delivered = emailStatus === "sent" || emailStatus === "images-failed";
   const uploadPrefill: UploadPrefill = {
     orderNumber: order,
     name: `${user.firstName} ${user.lastName}`,
@@ -130,6 +132,25 @@ export default function Review({
                 : "Send a logo or photo"}
           </Button>
         )
+      )}
+
+      {delivered && (
+        <>
+          <Typography variant="h6" component="h2" sx={{ mt: 3 }}>
+            What happens next
+          </Typography>
+          <ol>
+            <li>We send you a design to approve.</li>
+            <li>
+              Once you approve it, we print your piece and check it by hand in Queens. This usually
+              takes 7 to 10 days.
+            </li>
+            <li>We ship it to you.</li>
+          </ol>
+          <Button fullWidth variant="text" color="primary" component={Link} to="/all">
+            Back to shop
+          </Button>
+        </>
       )}
     </React.Fragment>
   );
