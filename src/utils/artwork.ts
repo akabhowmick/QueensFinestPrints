@@ -1,4 +1,9 @@
 import { MAX_DESIGN_NOTE_LENGTH } from "../../shared/address";
+import {
+  ARTWORK_TYPES,
+  MAX_ARTWORK_FILES,
+  MAX_ARTWORK_UPLOAD_BYTES,
+} from "../../shared/artwork";
 
 // The logo or photos a customer adds before paying. Files live in memory only,
 // so they are lost if the page is reloaded.
@@ -8,12 +13,8 @@ export interface Artwork {
 }
 
 export const NO_ARTWORK: Artwork = { files: [], note: "" };
-export const MAX_ARTWORK_FILES = 5;
-// FormSubmit refuses more than 10 MB per email. Stay a little under it, since
-// the order details count too.
 export const MAX_ARTWORK_BYTES = 9 * 1024 * 1024;
-export const ARTWORK_TYPES = ["image/png", "image/jpeg"];
-export { MAX_DESIGN_NOTE_LENGTH };
+export { ARTWORK_TYPES, MAX_ARTWORK_FILES, MAX_DESIGN_NOTE_LENGTH };
 
 // Adds newly chosen files to the ones already picked. Nothing is added if any
 // of them is unusable, so the customer never thinks a refused file was sent.
@@ -38,6 +39,42 @@ export function addArtworkFiles(
     };
   }
   return { files, error: null };
+}
+
+// Photos straight from a phone can be too big to send together. When they are,
+// each one that's over its share is resized until it fits.
+export async function fitArtworkForUpload(files: File[]): Promise<File[]> {
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  if (total <= MAX_ARTWORK_UPLOAD_BYTES) return files;
+  const share = Math.floor(MAX_ARTWORK_UPLOAD_BYTES / files.length);
+  return Promise.all(files.map((file) => (file.size <= share ? file : shrink(file, share))));
+}
+
+async function shrink(file: File, maxBytes: number): Promise<File> {
+  const image = await createImageBitmap(file);
+  try {
+    for (let longestSide = 3000; longestSide >= 750; longestSide *= 0.75) {
+      const scale = Math.min(1, longestSide / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const context = canvas.getContext("2d");
+      if (!context) break;
+      // JPEG has no transparency, so clear areas of a logo become white.
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.88)
+      );
+      if (blob && blob.size <= maxBytes) {
+        return new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+      }
+    }
+  } finally {
+    image.close();
+  }
+  throw new Error("Image could not be made small enough to send.");
 }
 
 export interface UploadPrefill {
