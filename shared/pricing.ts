@@ -61,6 +61,7 @@ const CURRENCY = "USD";
 // up exactly instead of depending on floating point.
 const NYC_SALES_TAX_PER_100K = 8875;
 const FLAT_SHIPPING_CENTS = 500;
+const TEST_SKU_ID = "99";
 
 // Per-item and per-order caps guard against absurd totals (e.g. an attacker
 // submitting the same sku thousands of times to bypass the per-item cap by
@@ -164,6 +165,13 @@ export const productCatalog: CatalogProduct[] = [
     variantKind: "single",
     variants: [{ skuId: "9", label: "3-Tiered Bleachers - Card Display", unitPriceCents: 10000 }],
   },
+  // TEMPORARY: a 1-cent item for testing a real payment. Remove after the test.
+  {
+    productId: "99",
+    name: "Checkout Test - Do Not Buy",
+    variantKind: "single",
+    variants: [{ skuId: "99", label: "Checkout Test - Do Not Buy", unitPriceCents: 1 }],
+  },
 ];
 
 export const catalog: CatalogItem[] = productCatalog.flatMap((product) =>
@@ -245,7 +253,9 @@ export function calculateOrderTotal(items: OrderItemInput[]): OrderTotal {
 
   const subtotalCents = lineItems.reduce((sum, item) => sum + item.lineTotalCents, 0);
   const taxCents = Math.round((subtotalCents * NYC_SALES_TAX_PER_100K) / 100_000);
-  const shippingCents = lineItems.length > 0 ? FLAT_SHIPPING_CENTS : 0;
+  // Nothing ships when the order is only the test item, so it costs 1 cent.
+  const hasRealItem = lineItems.some((item) => item.id !== TEST_SKU_ID);
+  const shippingCents = hasRealItem ? FLAT_SHIPPING_CENTS : 0;
   const totalCents = subtotalCents + taxCents + shippingCents;
 
   return {

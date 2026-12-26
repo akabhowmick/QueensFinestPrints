@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, useMemo, createContext, useContext, ReactNode } from "react";
 import { Product } from "../Types/interfaces";
-import { products } from "../utils/Products";
+import { findProduct } from "../utils/Products";
 import { sanitizeStoredCart } from "../utils/cartStorage";
 import {
   calculateOrderTotal,
@@ -123,7 +123,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   // in one step. It's only honoured if it is a real catalog SKU belonging to
   // this product; price always comes from the catalog lookup, never the caller.
   const addToCart = (id: number, requestedSkuId?: string, choiceLabel?: string) => {
-    const product = products.find((product) => product.id === id);
+    const product = findProduct(id);
     if (!product || cartItems.find((item) => item.id === id)) return;
 
     const requestedIsValid =
@@ -145,7 +145,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeFromCart = (id: number) => {
-    const originalProduct = products.find((product) => product.id === id);
+    const originalProduct = findProduct(id);
     const updatedCartItems = cartItems.map((item) => {
       if (item.id === id && "customerChoices" in item) {
         delete item.customerChoices;
