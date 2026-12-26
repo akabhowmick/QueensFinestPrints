@@ -1,26 +1,27 @@
 import "./UploadImage.css";
 import { imageUploadFormId, thankYouPage } from "../../utils/ApiKeys";
-import { useEffect } from "react";
-import { useCartContext } from "../../providers/CartProvider";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { PageIntro } from "../../Components/PageIntro/PageIntro";
+import type { UploadPrefill } from "../../utils/artwork";
 
 export const UploadImageForm = () => {
-  const { setCart } = useCartContext();
-
-  useEffect(() => {
-    setCart([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Checkout passes the customer's details along, so they don't retype them.
+  const prefill = useLocation().state as UploadPrefill | null;
+  const [searchParams] = useSearchParams();
 
   const contactFormInput = [
-    { name: "Name", label: "from_name" },
-    { name: "Email", label: "reply_to" },
-    { name: "Phone Number", label: "phone_number" },
-    { name: "Order Number", label: "order_number" },
+    { name: "Name", label: "from_name", value: prefill?.name },
+    { name: "Email", label: "reply_to", value: prefill?.email },
+    { name: "Phone Number", label: "phone_number", value: prefill?.phone },
+    {
+      name: "Order Number",
+      label: "order_number",
+      value: prefill?.orderNumber ?? searchParams.get("order") ?? undefined,
+    },
     { name: "Message", label: "message" },
   ];
 
-  const contactFormInputs = contactFormInput.map(({ name, label }) => {
+  const contactFormInputs = contactFormInput.map(({ name, label, value }) => {
     return (
       <div key={name} className="form-field">
         <label htmlFor={label}>{name}</label>
@@ -28,6 +29,7 @@ export const UploadImageForm = () => {
           id={label}
           name={label}
           type="text"
+          defaultValue={value}
           autoComplete="off"
           placeholder={`Your ${name.toLowerCase()}`}
           required

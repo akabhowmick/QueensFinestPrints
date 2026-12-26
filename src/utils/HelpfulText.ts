@@ -1,12 +1,12 @@
 const orderPlacement = [
   "HOW TO PLACE AN ORDER",
   "1. Select the product variation that you are purchasing.",
-  "2. Upload your photo through the provided link or email address. Please make sure to follow any photo guidelines to ensure the best quality print.",
+  "2. Add your logo or photos at checkout. Please make sure to follow any photo guidelines to ensure the best quality print.",
 ];
 
 const orderProcessing = [
   "HOW YOUR ORDER IS PROCESSED",
-  "1. Upload images of the logo (see below for the guidelines).",
+  "1. Your images arrive with your order (see below for the guidelines).",
   "2. We'll review your photos and reach out to you if it's not sufficient for modeling. We may ask for a higher-quality photo or suggest an alternative image/angles that will work better.",
   "3. Once we've received a suitable image, we'll produce a rendering of how the finished product will come out for you to approve.",
   "4. Once the rendering is approved we will begin production of the final product to ship to you. Production usually takes 7-10 days from your approval. Each product page shows its own time.",
@@ -18,9 +18,10 @@ const photoGuidelines = [
 ];
 
 const howToUploadPhoto = [
-  "1. You can upload it through our Google form https://forms.gle/YVNVY2w3wCk7m8gD6",
-  "2. Use the upload page at https://queensfinestprints.com/upload-image",
-  "3. Or reach out through our Contact Us page and we'll help you get your photo to us.",
+  "1. The easiest way is to add it at checkout, before you pay.",
+  "2. If you've already ordered, use the upload page at https://queensfinestprints.com/upload-image",
+  "3. You can also use our Google form https://forms.gle/YVNVY2w3wCk7m8gD6",
+  "4. Or reach out through our Contact Us page and we'll help you get your photo to us.",
 ];
 
 const returnPolicy = [

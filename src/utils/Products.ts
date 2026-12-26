@@ -62,7 +62,7 @@ const bulkOptionsFor = (productId: string) => {
 const commonCustomizations: requiredCustomization[] = [
   { name: "Color of Holder", value: "" },
   { name: "Color of Letterings", value: "" },
-  { name: "Custom Lettering (OR DM us your logo)", value: "" },
+  { name: "Custom Lettering", value: "" },
 ];
 
 // card stand

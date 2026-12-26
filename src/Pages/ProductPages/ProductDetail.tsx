@@ -132,11 +132,8 @@ export const ProductDetail = ({ product }: { product: Product }) => {
                 Printed in Queens. Ready in {leadTime} once you approve the design.
               </p>
               <p className="pdp__note">
-                Personalize colors and lettering in your cart, or{" "}
-                <Link to="/contact-us" className="text-link">
-                  send us your logo
-                </Link>
-                .
+                Personalize colors and lettering in your cart, and add your logo or photos at
+                checkout.
               </p>
             </div>
 

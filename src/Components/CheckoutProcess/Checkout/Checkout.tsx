@@ -15,6 +15,7 @@ import type { CaptureSummary } from "../../../../shared/pricing";
 import { muiTheme } from "../../../theme/muiTheme";
 import { useCartContext } from "../../../providers/CartProvider";
 import { useUserContext } from "../../../providers/UserProvider";
+import { NO_ARTWORK, type Artwork } from "../../../utils/artwork";
 import { orderEmailEndpoint } from "../../../utils/ApiKeys";
 import {
   buildOrderEmailFields,
@@ -23,7 +24,7 @@ import {
   type PaidOrder,
 } from "../../../utils/orderEmail";
 
-const steps = ["Shipping address", "Payment details", "Review your order"];
+const steps = ["Your details", "Payment", "Order confirmed"];
 
 export default function Checkout() {
   const [activeStep, setActiveStep] = React.useState(0);
@@ -31,33 +32,57 @@ export default function Checkout() {
   // Set once, when the payment is captured.
   const [paidOrder, setPaidOrder] = React.useState<PaidOrder | null>(null);
   const [emailStatus, setEmailStatus] = React.useState<OrderEmailStatus>("sending");
+  const [artwork, setArtwork] = React.useState<Artwork>(NO_ARTWORK);
   const { cartItems, clearCart } = useCartContext();
   const { user, order } = useUserContext();
 
   // Emails the shop as soon as the payment is captured, so an order never
   // depends on the customer clicking through the last step.
   const handleCaptureSuccess = async (summary: CaptureSummary) => {
-    const emailFields = buildOrderEmailFields({ summary, items: cartItems, user, orderNumber: order });
+    const emailFields = buildOrderEmailFields({
+      summary,
+      items: cartItems,
+      user,
+      orderNumber: order,
+      artwork,
+    });
     setPaidOrder({ summary, items: cartItems, emailFields });
     setActiveStep(2);
     clearCart();
-    const sent = await sendOrderEmail(orderEmailEndpoint, emailFields);
-    setEmailStatus(sent ? "sent" : "failed");
+    setEmailStatus(await sendOrderEmail(orderEmailEndpoint, emailFields, artwork.files));
   };
+
+  // Closing the tab now could stop the order email or its images going out.
+  const isSending = paidOrder !== null && emailStatus === "sending";
+  React.useEffect(() => {
+    if (!isSending) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isSending]);
 
   function getStepContent(step: number) {
     switch (step) {
       case 0:
-        return <Shipping handleNext={handleNext} />;
+        return (
+          <Shipping handleNext={handleNext} artwork={artwork} onArtworkChange={setArtwork} />
+        );
       case 1:
         return (
           <Payment
             onCaptureSuccess={handleCaptureSuccess}
             onEditAddress={() => setActiveStep(0)}
+            artwork={artwork}
           />
         );
       case 2:
-        return <Review paidOrder={paidOrder} emailStatus={emailStatus} />;
+        return (
+          <Review
+            paidOrder={paidOrder}
+            emailStatus={emailStatus}
+            hasArtwork={artwork.files.length > 0}
+          />
+        );
       default:
         throw new Error("Unknown step");
     }

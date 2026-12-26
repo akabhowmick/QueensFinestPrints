@@ -13,5 +13,6 @@ export const orderReviewFormId = `https://formsubmit.co/${formSubmitId}`;
 export const orderEmailEndpoint = `https://formsubmit.co/ajax/${formSubmitId}`;
 
 // Website Links
-export const uploadImagePage = "https://www.queensfinestprints.com/upload-image";
+export const uploadPageFor = (orderNumber: string) =>
+  `https://queensfinestprints.com/upload-image?order=${encodeURIComponent(orderNumber)}`;
 export const thankYouPage = "https://www.queensfinestprints.com/thanks";
