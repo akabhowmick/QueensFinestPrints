@@ -65,8 +65,12 @@ export const PrivacyPolicy = () => (
                 applies to what you enter there.
               </li>
               <li>
-                <strong>FormSubmit</strong> delivers checkout, contact and image-upload forms to our
-                inbox by email.
+                <strong>Resend</strong> emails your order details and any photos you add at checkout
+                to us, with a copy to you.
+              </li>
+              <li>
+                <strong>FormSubmit</strong> delivers contact and image-upload forms to our inbox by
+                email. It also delivers your order details if Resend is unavailable.
               </li>
               <li>
                 <strong>Google Forms</strong> receives photos if you choose to upload them through

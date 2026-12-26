@@ -44,7 +44,7 @@ describe("order email", () => {
     expect(email["Payment-Status"]).toBe("Paid");
     expect(email["Item-1"]).toContain("Quantity: 2");
     expect(email["Item-1"]).toContain("Color: Blue");
-    expect(email["Customer-Images"]).toBe("logo.png");
+    expect(email["Customer-Images"]).toMatch(/NOT ATTACHED.*\nlogo\.png/);
     expect(email["Design-Notes"]).toBe("Make it blue");
   });
 
@@ -52,39 +52,43 @@ describe("order email", () => {
     expect(build({ status: "PENDING" })["Payment-Status"]).toContain("ON HOLD");
   });
 
-  it.each([
-    ["accepted", { success: "true" }, 200, "sent"],
-    ["refused", { success: "false" }, 200, "failed"],
-    ["a server error", { success: "true" }, 500, "failed"],
-  ])("handles %s", async (_name, body, status, expected) => {
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(body), { status }));
-    expect(await sendOrderEmail("https://example.test", [], [])).toBe(expected);
-  });
-
-  it("reports failure when the network is down", async () => {
-    vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("offline")));
-    expect(await sendOrderEmail("https://example.test", [], [])).toBe("failed");
-  });
-
-  it("attaches the images to the order email", async () => {
-    const fetched = vi.fn<typeof fetch>(async () => Response.json({ success: "true" }));
-    vi.stubGlobal("fetch", fetched);
-    expect(await sendOrderEmail("https://example.test", [{ name: "A", value: "1" }], [logo])).toBe("sent");
-    const body = fetched.mock.calls[0][1]?.body as FormData;
-    expect(body.get("A")).toBe("1");
-    expect((body.get("Image-1") as File).name).toBe("logo.png");
-    expect(fetched).toHaveBeenCalledTimes(1);
-  });
-
-  it("still sends the order when the images are refused", async () => {
-    const bodies: unknown[] = [];
-    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
-      bodies.push(init.body);
-      return Response.json({ success: init.body instanceof FormData ? "false" : "true" });
+  const order = { orderId: "PAYPAL1", fields: [{ name: "A", value: "1" }] };
+  const answer = (server: Response | Error, backup: Response | Error) => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      calls.push({ url, body: init.body });
+      const reply = url.startsWith("/.netlify/") ? server : backup;
+      if (reply instanceof Error) throw reply;
+      return reply;
     });
-    const fields = [{ name: "Customer-Images", value: "logo.png" }];
-    expect(await sendOrderEmail("https://example.test", fields, [logo])).toBe("images-failed");
-    expect(bodies[1]).toContain("NOT ATTACHED");
+    return calls;
+  };
+  const refused = () => new Response("{}", { status: 503 });
+
+  it("sends the photos to our server and skips the backup", async () => {
+    const calls = answer(Response.json({ sent: true }), refused());
+    expect(await sendOrderEmail("https://backup.test", { ...order, images: [logo] })).toBe("sent");
+    expect(calls).toHaveLength(1);
+    const body = calls[0].body as FormData;
+    expect(body.get("orderId")).toBe("PAYPAL1");
+    expect((body.get("image") as File).name).toBe("logo.png");
+  });
+
+  it.each([
+    ["no photos", [], "sent"],
+    ["photos", [logo], "images-failed"],
+  ])("uses the backup when our server can't send, with %s", async (_name, images, expected) => {
+    const calls = answer(refused(), Response.json({ success: "true" }));
+    expect(await sendOrderEmail("https://backup.test", { ...order, images })).toBe(expected);
+    expect(calls[1]).toEqual({ url: "https://backup.test", body: '{"A":"1"}' });
+  });
+
+  it.each([
+    ["the backup refuses", Response.json({ success: "false" })],
+    ["the network is down", new TypeError("offline")],
+  ])("reports failure when %s", async (_name, backup) => {
+    answer(new TypeError("offline"), backup);
+    expect(await sendOrderEmail("https://backup.test", { ...order, images: [] })).toBe("failed");
   });
 });
 

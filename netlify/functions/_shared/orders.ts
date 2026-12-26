@@ -10,6 +10,7 @@ export interface OrderRecord {
   paypalOrderId: string;
   createdAt: string;
   paidAt?: string;
+  emailedAt?: string;
   paymentStatus: "UNPAID" | PaymentStatus;
   totals: OrderTotal;
   // Missing only if the unpaid record couldn't be saved or found.
@@ -80,6 +81,19 @@ export const markOrderPaid = (
     };
     await store.setJSON(`paid/${paypalOrderId}`, record);
     await store.delete(`unpaid/${paypalOrderId}`);
+  });
+
+export const getPaidOrder = async (paypalOrderId: string) =>
+  (await orderStore().get(`paid/${paypalOrderId}`, { type: "json" })) as OrderRecord | null;
+
+export const markOrderEmailed = (paypalOrderId: string) =>
+  safely(`marking ${paypalOrderId} emailed`, async () => {
+    const order = await getPaidOrder(paypalOrderId);
+    if (!order) return;
+    await orderStore().setJSON(`paid/${paypalOrderId}`, {
+      ...order,
+      emailedAt: new Date().toISOString(),
+    });
   });
 
 // Abandoned checkouts hold a name and address nobody needs, so they don't stay.

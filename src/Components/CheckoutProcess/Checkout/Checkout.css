@@ -9,6 +9,7 @@
 .checkout-title {
   font-size: var(--text-3xl) !important;
   letter-spacing: -0.01em;
+  outline: none;
 }
 
 .payment-info {
