@@ -2,12 +2,22 @@ import { Button, Container, Grid, Typography, TextField, Box, MenuItem } from "@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useUserContext } from "../../../providers/UserProvider";
 import { checkAddress } from "../../../utils/checkAddress";
+import { ArtworkFields } from "./ArtworkFields";
+import type { Artwork } from "../../../utils/artwork";
 import type { User } from "../../../Types/interfaces";
 import { US_STATES, ZIP_PATTERN, type AddressCheckResult } from "../../../../shared/address";
 
 const ADDRESS_FIELDS = ["addressLine1", "city", "state", "zipCode"];
 
-export const Shipping = ({ handleNext }: { handleNext: () => void }) => {
+export const Shipping = ({
+  handleNext,
+  artwork,
+  onArtworkChange,
+}: {
+  handleNext: () => void;
+  artwork: Artwork;
+  onArtworkChange: (artwork: Artwork) => void;
+}) => {
   const { user, setUser } = useUserContext();
   const [formValues, setFormValues] = useState<User>(user);
   const [isChecking, setIsChecking] = useState(false);
@@ -97,6 +107,8 @@ export const Shipping = ({ handleNext }: { handleNext: () => void }) => {
                   htmlInput: { pattern: ZIP_PATTERN, title: "5-digit ZIP code", inputMode: "numeric" },
                 },
               })}
+
+              <ArtworkFields artwork={artwork} onChange={onArtworkChange} />
 
               <Grid size={12} role="status">
                 {concern?.status === "not_found" && (

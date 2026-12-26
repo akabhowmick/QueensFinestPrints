@@ -15,6 +15,7 @@ export interface OrderRecord {
   // Missing only if the unpaid record couldn't be saved or found.
   orderNumber?: string;
   customer?: CreateOrderRequest["customer"];
+  designNote?: string;
   customizations?: Array<{ id: string; customizations: Array<{ name: string; value: string }> }>;
 }
 
@@ -55,6 +56,7 @@ export const saveUnpaidOrder = (
       totals,
       orderNumber: request.orderNumber,
       customer: request.customer,
+      designNote: request.designNote,
       customizations: request.items.map(({ id, customizations }) => ({ id, customizations })),
     };
     await orderStore().setJSON(`unpaid/${paypalOrderId}`, record);

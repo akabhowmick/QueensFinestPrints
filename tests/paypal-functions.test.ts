@@ -33,7 +33,7 @@ const customer = {
   zipCode: "11101",
 };
 const line = { id: "5", quantity: 1, customizations: [{ name: "Color", value: "Blue" }] };
-const checkout = { orderNumber: "0cd138eb-00cd-41cf-8cdd-a7c9ea516813", customer, items: [line] };
+const checkout = { orderNumber: "0cd138eb-00cd-41cf-8cdd-a7c9ea516813", customer, items: [line], designNote: "Navy blue" };
 
 type Handler = (req: Request) => Promise<Response>;
 type Reply = { status?: number; body: unknown };
@@ -140,6 +140,7 @@ describe("saved orders", () => {
       paymentStatus: "COMPLETED",
       orderNumber: checkout.orderNumber,
       customer,
+      designNote: "Navy blue",
       customizations: [{ id: "5", customizations: line.customizations }],
       totals: { totalCents: 1589 },
     });

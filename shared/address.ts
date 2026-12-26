@@ -16,6 +16,7 @@ export type UsState = keyof typeof US_STATES;
 export const US_STATE_CODES = Object.keys(US_STATES) as [UsState, ...UsState[]];
 export const ZIP_PATTERN = "\\d{5}(-\\d{4})?";
 export const MAX_CUSTOMIZATION_LENGTH = 500;
+export const MAX_DESIGN_NOTE_LENGTH = 500;
 
 export interface AddressCheckResult {
   // "suggestion": the street exists, but in a different ZIP code.

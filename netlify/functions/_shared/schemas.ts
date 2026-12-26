@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { MAX_CUSTOMIZATION_LENGTH, US_STATE_CODES, ZIP_PATTERN } from "../../../shared/address";
+import {
+  MAX_CUSTOMIZATION_LENGTH,
+  MAX_DESIGN_NOTE_LENGTH,
+  US_STATE_CODES,
+  ZIP_PATTERN,
+} from "../../../shared/address";
 import { MAX_QUANTITY_PER_ITEM } from "../../../shared/pricing";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -29,6 +34,7 @@ export const CreateOrderSchema = z
   .object({
     orderNumber: z.uuid(),
     customer: CustomerSchema,
+    designNote: z.string().trim().max(MAX_DESIGN_NOTE_LENGTH).optional(),
     items: z
       .array(
         z

@@ -45,3 +45,22 @@
     display: none;
   }
 }
+
+.artwork-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artwork-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.artwork-list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

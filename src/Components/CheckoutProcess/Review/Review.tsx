@@ -7,13 +7,16 @@ import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import { Link } from "react-router-dom";
 import { useUserContext } from "../../../providers/UserProvider";
-import { orderReviewFormId, uploadImagePage } from "../../../utils/ApiKeys";
+import type { UploadPrefill } from "../../../utils/artwork";
+import { orderReviewFormId, thankYouPage, uploadPageFor } from "../../../utils/ApiKeys";
 import { centsToDollarString } from "../../../../shared/pricing";
 import { formatAddress, type OrderEmailStatus, type PaidOrder } from "../../../utils/orderEmail";
 
 const EMAIL_MESSAGES: Record<OrderEmailStatus, string> = {
-  sending: "Sending your order to the shop…",
-  sent: "The shop has your order. Next, send us your images and personalizations.",
+  sending: "Sending your order to the shop. Please keep this page open…",
+  sent: "The shop has your order. We'll send you a design to approve before we print.",
+  "images-failed":
+    "The shop has your order, but your images didn't go through. Please send them again below.",
   failed:
     "Your payment went through, but we couldn't send your order details automatically. Please use the button below to send them.",
 };
@@ -21,9 +24,11 @@ const EMAIL_MESSAGES: Record<OrderEmailStatus, string> = {
 export default function Review({
   paidOrder,
   emailStatus,
+  hasArtwork,
 }: {
   paidOrder: PaidOrder | null;
   emailStatus: OrderEmailStatus;
+  hasArtwork: boolean;
 }) {
   const { user, order } = useUserContext();
   if (!paidOrder) return null;
@@ -31,6 +36,12 @@ export default function Review({
   // Every figure comes from the capture function's response. The cart items are
   // only used for images and descriptions.
   const { summary, items, emailFields } = paidOrder;
+  const uploadPrefill: UploadPrefill = {
+    orderNumber: order,
+    name: `${user.firstName} ${user.lastName}`,
+    email: user.email,
+    phone: user.phone,
+  };
 
   return (
     <React.Fragment>
@@ -84,8 +95,7 @@ export default function Review({
             Order Number: #{order}
           </Typography>
           <Typography variant="subtitle1" gutterBottom sx={{ mt: 2 }}>
-            Please save this number for future reference and for us to use when sending us your
-            customizations!!!
+            Keep this number in case you need to contact us about your order.
           </Typography>
         </Grid>
       </Grid>
@@ -96,7 +106,7 @@ export default function Review({
       {emailStatus === "failed" ? (
         <form action={orderReviewFormId} method="POST">
           <input type="text" name="_honey" style={{ display: "none" }} />
-          <input type="hidden" name="_next" value={uploadImagePage} />
+          <input type="hidden" name="_next" value={hasArtwork ? uploadPageFor(order) : thankYouPage} />
           {emailFields.map(({ name, value }) => (
             <input type="hidden" key={name} name={name} value={value} />
           ))}
@@ -105,16 +115,21 @@ export default function Review({
           </Button>
         </form>
       ) : (
-        <Button
-          fullWidth
-          variant="contained"
-          color="primary"
-          component={Link}
-          to="/upload-image"
-          disabled={emailStatus === "sending"}
-        >
-          Upload Images and Personalizations!
-        </Button>
+        emailStatus !== "sending" && (
+          <Button
+            fullWidth
+            variant={emailStatus === "images-failed" ? "contained" : "outlined"}
+            component={Link}
+            to="/upload-image"
+            state={uploadPrefill}
+          >
+            {emailStatus === "images-failed"
+              ? "Send my images again"
+              : hasArtwork
+                ? "Send more images"
+                : "Send a logo or photo"}
+          </Button>
+        )
       )}
     </React.Fragment>
   );

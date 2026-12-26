@@ -19,12 +19,14 @@ const ButtonWrapper = ({
   cartItems,
   currency,
   showSpinner,
+  designNote,
   onCaptureSuccess,
   onAddressRejected,
 }: {
   cartItems: Product[];
   currency: string;
   showSpinner: boolean;
+  designNote: string;
   onCaptureSuccess: (summary: CaptureSummary) => void;
   onAddressRejected: () => void;
 }) => {
@@ -71,7 +73,7 @@ const ButtonWrapper = ({
             response = await fetch("/.netlify/functions/create-paypal-order", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ orderNumber, customer, items }),
+              body: JSON.stringify({ orderNumber, customer, items, designNote }),
             });
           } catch {
             showPaymentError(
