@@ -1,5 +1,5 @@
 import { Product, customerChoice, requiredCustomization } from "../Types/interfaces";
-import { findProduct } from "./Products";
+import { products } from "./Products";
 import { getCatalogItem, productIdForSkuId } from "../../shared/pricing";
 
 const isCustomerChoice = (val: unknown): val is customerChoice =>
@@ -44,7 +44,7 @@ export const sanitizeStoredCart = (raw: string | null): Product[] => {
   return parsed
     .filter(isCartItemShape)
     .map((item) => {
-      const master = findProduct(item.id as number);
+      const master = products.find((p) => p.id === item.id);
       if (!master) return null;
 
       const skuId = item.skuId as string;
