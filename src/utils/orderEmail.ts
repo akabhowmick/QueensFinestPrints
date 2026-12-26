@@ -1,5 +1,5 @@
 import type { Product, User } from "../Types/interfaces";
-import type { Artwork } from "./artwork";
+import { fitArtworkForUpload, type Artwork } from "./artwork";
 import { centsToDollarString, type CaptureSummary } from "../../shared/pricing";
 
 export interface EmailField {
@@ -29,10 +29,9 @@ export const formatAddress = (user: User): string =>
     .filter(Boolean)
     .join(", ");
 
-const IMAGES_FIELD = "Customer-Images";
-
-// What was bought and paid comes from the server's capture response. The cart
-// only supplies the personalization text, which the server never sees.
+// The backup email, sent by FormSubmit when our own server can't send one. It
+// carries no photos: FormSubmit doesn't say it accepts them this way.
+// What was bought and paid comes from the server's capture response.
 export function buildOrderEmailFields({
   summary,
   items,
@@ -67,10 +66,12 @@ export function buildOrderEmailFields({
       name: "Shipping-Address",
       value: formatAddress(user),
     },
-    // Lists the file names, so the shop notices if an attachment is missing.
     {
-      name: IMAGES_FIELD,
-      value: artwork.files.map((file) => file.name).join("\n") || "None added at checkout",
+      name: "Customer-Images",
+      value:
+        artwork.files.length > 0
+          ? `NOT ATTACHED. We asked the customer to send them again:\n${artwork.files.map((file) => file.name).join("\n")}`
+          : "None added at checkout",
     },
     ...(artwork.note.trim() ? [{ name: "Design-Notes", value: artwork.note.trim() }] : []),
     ...summary.items.map((line, index) => ({
@@ -82,55 +83,46 @@ export function buildOrderEmailFields({
   ];
 }
 
-// Sends the order with its images in one email. If that fails, the order still
-// goes out without them, so a bad upload can never lose a paid order.
+// Asks our server to email the order with its photos. If it can't, the order
+// still goes out through FormSubmit, so an email problem never loses one.
 export async function sendOrderEmail(
-  endpoint: string,
-  fields: EmailField[],
-  images: File[]
+  backupEndpoint: string,
+  { orderId, fields, images }: { orderId: string; fields: EmailField[]; images: File[] }
 ): Promise<OrderEmailStatus> {
-  if (images.length === 0) {
-    return (await sendFields(endpoint, fields)) ? "sent" : "failed";
+  let photos: File[] = [];
+  try {
+    photos = await fitArtworkForUpload(images);
+  } catch {
+    // An unreadable photo shouldn't hold up the order email.
   }
 
   const form = new FormData();
-  fields.forEach(({ name, value }) => form.append(name, value));
-  images.forEach((file, index) => form.append(`Image-${index + 1}`, file, file.name));
-  if (await post(endpoint, { body: form, signal: AbortSignal.timeout(90_000) })) return "sent";
+  form.append("orderId", orderId);
+  form.append("imageCount", String(images.length));
+  photos.forEach((file) => form.append("image", file, file.name));
+  const emailed = await post("/.netlify/functions/send-order-email", {
+    body: form,
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (emailed?.sent === true) return photos.length === images.length ? "sent" : "images-failed";
 
-  const withoutImages = fields.map((field) =>
-    field.name === IMAGES_FIELD
-      ? {
-          ...field,
-          value: `NOT ATTACHED. We asked the customer to send them again:\n${field.value}`,
-        }
-      : field
-  );
-  return (await sendFields(endpoint, withoutImages)) ? "images-failed" : "failed";
-}
-
-const sendFields = (endpoint: string, fields: EmailField[]) =>
-  post(endpoint, {
-    headers: { "Content-Type": "application/json" },
+  const backup = await post(backupEndpoint, {
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(Object.fromEntries(fields.map(({ name, value }) => [name, value]))),
     // Lets the request finish if the customer closes the tab right after paying.
-    // Browsers only allow this for small requests, so not for images.
     keepalive: true,
     signal: AbortSignal.timeout(15_000),
   });
+  // FormSubmit answers with the text "true" or "false".
+  if (String(backup?.success) !== "true") return "failed";
+  return images.length === 0 ? "sent" : "images-failed";
+}
 
-// True only when FormSubmit says it accepted the email.
-async function post(endpoint: string, init: RequestInit): Promise<boolean> {
+async function post(url: string, init: RequestInit): Promise<Record<string, unknown> | null> {
   try {
-    const response = await fetch(endpoint, {
-      ...init,
-      method: "POST",
-      headers: { Accept: "application/json", ...init.headers },
-    });
-    if (!response.ok) return false;
-    const result = (await response.json()) as { success?: boolean | string };
-    return String(result.success) === "true";
+    const response = await fetch(url, { ...init, method: "POST" });
+    return response.ok ? ((await response.json()) as Record<string, unknown>) : null;
   } catch {
-    return false;
+    return null;
   }
 }

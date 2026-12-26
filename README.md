@@ -57,3 +57,12 @@ npm run typecheck:functions
 Checkout ships within the United States only. `verify-address` checks the address with the US Census Bureau's free lookup and offers a correction; it never blocks an order.
 
 Orders are saved in Netlify Blobs. To see them, open the project in Netlify and go to Data & Storage > Blobs > `orders-live`. Paid orders start with `paid/`. Unpaid checkouts start with `unpaid/` and are deleted after about a week by `delete-old-unpaid-orders`. An order on hold at PayPal is saved with `paymentStatus: "PENDING"`, which does not update by itself when the payment clears.
+
+## Order emails
+
+After payment, `send-order-email` emails the saved order and the customer's photos through [Resend](https://resend.com), to the shop with the customer on cc. It needs:
+
+- `queensfinestprints.com` verified in Resend (emails come from `orders@queensfinestprints.com`)
+- `RESEND_API_KEY` set in Netlify, for production only, with a "Sending access" key
+
+If either is missing, or Resend is down, checkout sends the order through FormSubmit without photos and asks the customer to send them from `/upload-image`. The contact and upload pages always use FormSubmit.

@@ -49,7 +49,13 @@ export default function Checkout() {
     setPaidOrder({ summary, items: cartItems, emailFields });
     setActiveStep(2);
     clearCart();
-    setEmailStatus(await sendOrderEmail(orderEmailEndpoint, emailFields, artwork.files));
+    setEmailStatus(
+      await sendOrderEmail(orderEmailEndpoint, {
+        orderId: summary.orderId,
+        fields: emailFields,
+        images: artwork.files,
+      })
+    );
   };
 
   // Closing the tab now could stop the order email or its images going out.
@@ -60,6 +66,17 @@ export default function Checkout() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [isSending]);
+
+  // Each step is shorter than the last, so without this "Next" would leave the
+  // customer looking at the footer.
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const shownStep = React.useRef(activeStep);
+  React.useEffect(() => {
+    if (shownStep.current === activeStep) return;
+    shownStep.current = activeStep;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    heading.current?.focus({ preventScroll: true });
+  }, [activeStep]);
 
   function getStepContent(step: number) {
     switch (step) {
@@ -100,7 +117,14 @@ export default function Checkout() {
           className="checkout-panel"
           sx={{ my: { xs: 3, md: 6 }, p: { xs: 2.5, md: 5 } }}
         >
-          <Typography component="h1" variant="h4" align="center" className="checkout-title">
+          <Typography
+            component="h1"
+            variant="h4"
+            align="center"
+            className="checkout-title"
+            ref={heading}
+            tabIndex={-1}
+          >
             Checkout
           </Typography>
           <Stepper
