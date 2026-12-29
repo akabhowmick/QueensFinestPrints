@@ -1,13 +1,36 @@
 import "./UploadImage.css";
-import { imageUploadFormId, thankYouPage } from "../../utils/ApiKeys";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { sendForm } from "../../utils/sendForm";
 import { PageIntro } from "../../Components/PageIntro/PageIntro";
-import type { UploadPrefill } from "../../utils/artwork";
+import { fitArtworkForUpload, type UploadPrefill } from "../../utils/artwork";
 
 export const UploadImageForm = () => {
   // Checkout passes the customer's details along, so they don't retype them.
   const prefill = useLocation().state as UploadPrefill | null;
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = new FormData(event.currentTarget);
+    body.set("form", "upload");
+    setStatus("sending");
+    try {
+      const photo = body.get("photo") as File | null;
+      if (photo?.size) {
+        const [fitted] = await fitArtworkForUpload([photo]);
+        body.set("photo", fitted, fitted.name);
+      } else {
+        body.delete("photo");
+      }
+      if (await sendForm(body)) return navigate("/thanks");
+    } catch {
+      // The image couldn't be read or shrunk.
+    }
+    setStatus("failed");
+  };
 
   const contactFormInput = [
     { name: "Name", label: "from_name", value: prefill?.name },
@@ -44,27 +67,15 @@ export const UploadImageForm = () => {
         Upload the logo or photo for your piece. We'll send a design to approve before we print.
       </PageIntro>
       <div className="container">
-        <form
-          className="form-card upload-form"
-          action={imageUploadFormId}
-          method="POST"
-          encType="multipart/form-data"
-        >
-          <input type="hidden" name="_next" value={thankYouPage} />
+        <form className="form-card upload-form" onSubmit={handleSubmit}>
           <input type="text" name="_honey" style={{ display: "none" }} />
-          <input
-            type="hidden"
-            name="_subject"
-            value="Customization for Queens Finest Prints order!"
-          />
-          <input type="hidden" name="_template" value="table" />
           {contactFormInputs}
           <div className="form-field">
             <label htmlFor="Image-for-Customization">Image for customization</label>
             <input
               type="file"
               id="Image-for-Customization"
-              name="Image-for-Customization"
+              name="photo"
               accept="image/png, image/jpeg"
               aria-describedby="image-help"
             />
@@ -73,10 +84,16 @@ export const UploadImageForm = () => {
             </p>
           </div>
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary btn-block">
-              Send to our designers
+            <button type="submit" className="btn btn-primary btn-block" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : "Send to our designers"}
             </button>
           </div>
+          {status === "failed" && (
+            <p role="alert">
+              Sorry, that didn't send. Please try again, or email{" "}
+              <a href="mailto:queensfinestprints@gmail.com">queensfinestprints@gmail.com</a>.
+            </p>
+          )}
         </form>
       </div>
     </div>

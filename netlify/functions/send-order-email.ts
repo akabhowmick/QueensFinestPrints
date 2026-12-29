@@ -1,5 +1,6 @@
 import { MAX_ARTWORK_FILES, MAX_ARTWORK_UPLOAD_BYTES } from "../../shared/artwork";
 import { jsonResponse } from "./_shared/http";
+import { imageExtension } from "./_shared/images";
 import { sendOrderEmail, type Attachment, type CompleteOrder } from "./_shared/orderEmail";
 import { getPaidOrder, markOrderEmailed } from "./_shared/orders";
 
@@ -69,13 +70,6 @@ export default async (req: Request): Promise<Response> => {
     return jsonResponse(502, { error: "The order email could not be sent." });
   }
 };
-
-// Goes by the file's own first bytes, since its name and type can say anything.
-function imageExtension(content: Buffer): "png" | "jpg" | null {
-  if (content.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return "png";
-  if (content.subarray(0, 3).toString("hex") === "ffd8ff") return "jpg";
-  return null;
-}
 
 const safeName = (name: string, position: number, extension: string) => {
   const base = name
