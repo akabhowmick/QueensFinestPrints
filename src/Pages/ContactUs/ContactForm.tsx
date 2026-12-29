@@ -1,6 +1,17 @@
-import { contactFormId } from "../../utils/ApiKeys";
+import { useState, type FormEvent } from "react";
+import { sendForm } from "../../utils/sendForm";
 
 export const ContactForm = () => {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = new FormData(event.currentTarget);
+    body.set("form", "contact");
+    setStatus("sending");
+    setStatus((await sendForm(body)) ? "sent" : "failed");
+  };
+
   const contactFormInput = [
     { name: "Name", label: "from_name" },
     { name: "Email", label: "reply_to" },
@@ -33,12 +44,17 @@ export const ContactForm = () => {
     "City Skylines",
   ];
 
+  if (status === "sent") {
+    return (
+      <div className="form-card" role="status">
+        <p>Thanks, your message was sent. We'll reply by email.</p>
+      </div>
+    );
+  }
+
   return (
-    <form action={contactFormId} method="POST" className="form-card">
+    <form onSubmit={handleSubmit} className="form-card">
       <input type="text" name="_honey" style={{ display: "none" }} />
-      <input type="hidden" name="_subject" value="Inquiry for Queens Finest Prints!" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_next" value="https://queensfinestprints.com/" />
       {contactFormInputs}
       <div className="form-field">
         <label htmlFor="design_of_interest">What are you interested in?</label>
@@ -62,10 +78,16 @@ export const ContactForm = () => {
         />
       </div>
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary btn-block">
-          Send message
+        <button type="submit" className="btn btn-primary btn-block" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send message"}
         </button>
       </div>
+      {status === "failed" && (
+        <p role="alert">
+          Sorry, that didn't send. Please try again, or email{" "}
+          <a href="mailto:queensfinestprints@gmail.com">queensfinestprints@gmail.com</a>.
+        </p>
+      )}
     </form>
   );
 };

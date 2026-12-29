@@ -7,8 +7,6 @@ export const paypalClientId = import.meta.env.VITE_PAYPAL_CLIENT_ID;
 // directly: a missing setting must never silently drop an order.
 const SHOP_INBOX = "queensfinestprints@gmail.com";
 const formSubmitId = import.meta.env.VITE_FORMSUBMIT_ID || SHOP_INBOX;
-export const contactFormId = `https://formsubmit.co/${formSubmitId}`;
-export const imageUploadFormId = `https://formsubmit.co/${formSubmitId}`;
 export const orderReviewFormId = `https://formsubmit.co/${formSubmitId}`;
 export const orderEmailEndpoint = `https://formsubmit.co/ajax/${formSubmitId}`;
 
