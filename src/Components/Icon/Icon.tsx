@@ -8,6 +8,8 @@ const paths = {
   add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z",
   remove: "M19 13H5v-2h14z",
   check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  previous: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+  next: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
 };
 
 export const Icon = ({ name, size = "1em" }: { name: keyof typeof paths; size?: string }) => (

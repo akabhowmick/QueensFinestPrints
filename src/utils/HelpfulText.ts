@@ -51,33 +51,85 @@ export const initialUserValues = {
   zipCode: "",
 };
 
+export const etsyReviewsLink = "https://www.etsy.com/shop/QueensFinestPrints#reviews";
+
+// Real reviews from the shop's Etsy and eBay pages, newest first. Copy them word
+// for word. eBay hides buyer names and gives only a rough age, so no exact date.
 export const reviewTexts = [
   {
-    name: "Alexa",
-    date: "Aug 25, 2022",
+    name: "David",
+    date: "Jun 9, 2026",
+    source: "Etsy",
+    item: "6-card stand",
     review:
-      " #1 Seller communicated very well throughout the entire process and made sure I gave the ok to everything before making it. Turned out just the way I imagined! There was a little bit of product build up at the end of the design, but other than that, I absolutely love it. Can't wait to give it to my boyfriend for his bday!",
+      "couldn't have imagined a better card stand, outstanding detail and color. extremely easy to work with seller. packaged and shipped safely",
     id: 1,
   },
   {
-    name: "Eddie",
-    date: "Sep 2, 2022",
-    review:
-      "#2 This is awesome to show off my cards on the page! The detail is amazing! Glad to have found such a great source!",
+    name: "eBay buyer",
+    date: "2026",
+    source: "eBay",
+    item: "Player card stand",
+    review: "Love it Expertly packed Great price Ty",
     id: 2,
   },
   {
-    name: "Jaclyn",
-    date: "Nov 13, 2023",
+    name: "John",
+    date: "Aug 27, 2025",
+    source: "Etsy",
+    item: "New York City skyline",
     review:
-      "#3 Couldn't be happier! I was worried that my idea wouldn't fit, but they were able to work with me to get exactly what I wanted. Thank you for being patient and working hard to make this perfect",
+      "Love the New York sign. High quality and actually looks nicer than the picture. Very Happy, Definitely recommend seller. Thanks John",
     id: 3,
   },
   {
-    name: "Tyler",
-    date: "Dec 8, 2023",
-    review:
-      "#4 The communication and overall customer service experience was outstanding. Christian was incredibly accommodating in helping me with an issue and went above and beyond to get it resolved. Great product very happy. Thank you",
+    name: "Jared",
+    date: "Apr 11, 2025",
+    source: "Etsy",
+    item: "Custom logo card stand",
+    review: "Amazing quality. Best to do it.",
     id: 4,
+  },
+  {
+    name: "John",
+    date: "Apr 3, 2025",
+    source: "Etsy",
+    item: "Custom logo card stand",
+    review:
+      "If you want a high end sports card stand, I would HIGHLY recommend buying from this store. The stand is fully customizable in size to hold a top loader, mag case, and any graded card. I honestly was surprised to not only get the exact design that I sent, but the quality far exceeded my expectations. Do yourself a favor and buy from this shop. You will not regret it! 10/10 recommend!!! Thank you for all of the very quick communication responses, as well. I plan on buy again in the future!",
+    id: 5,
+  },
+  {
+    name: "Marc",
+    date: "Mar 29, 2025",
+    source: "Etsy",
+    item: "Custom logo card stand",
+    review: "Looks great and solid sturdy material",
+    id: 6,
+  },
+  {
+    name: "Jed",
+    date: "Mar 5, 2025",
+    source: "Etsy",
+    item: "3-tiered bleachers",
+    review: "What an awesome product. Great price! It's awesome!",
+    id: 7,
+  },
+  {
+    name: "Julieta",
+    date: "Jan 3, 2025",
+    source: "Etsy",
+    item: "Custom logo card stand",
+    review:
+      "I ordered two stands and received three! I’m assuming one of them was like a test one and instead of throwing out he sent it to us and I really appreciate it! It is a great size and came fast, customer service was great. He and I contacted back and forth and helped me with the logo, making sure it would print good. Would order again!",
+    id: 8,
+  },
+  {
+    name: "RDCC",
+    date: "Dec 23, 2024",
+    source: "Etsy",
+    item: "3-card stand",
+    review: "Very helpful and an outstanding job once again! Thank you for your work",
+    id: 9,
   },
 ];
