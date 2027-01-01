@@ -197,10 +197,55 @@
   margin-top: var(--space-9);
 }
 
-.reviews__grid {
+.reviews__controls {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.reviews__arrow {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.reviews__arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.reviews__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--space-5)) / 2);
   gap: var(--space-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.reviews__track::-webkit-scrollbar {
+  display: none;
+}
+
+.reviews__track > li {
+  scroll-snap-align: start;
+}
+
+.reviews__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 .review {
@@ -226,6 +271,24 @@
   line-height: 1.4;
 }
 
+.review .review__text--short {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+.review__toggle {
+  margin-top: var(--space-2);
+  padding: var(--space-1) 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
 .review blockquote p::before {
   content: "“";
 }
@@ -236,7 +299,8 @@
 
 .review figcaption {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
   align-items: baseline;
   font-size: var(--text-sm);
 }
@@ -245,8 +309,13 @@
   font-weight: 600;
 }
 
-.review__date {
+.review__date,
+.review__item {
   color: var(--muted);
+}
+
+.review__item {
+  flex-basis: 100%;
 }
 
 /* ---------- Responsive ---------- */
@@ -272,8 +341,8 @@
     gap: var(--space-5);
   }
 
-  .reviews__grid {
-    grid-template-columns: minmax(0, 1fr);
+  .reviews__track {
+    grid-auto-columns: 100%;
   }
 }
 
